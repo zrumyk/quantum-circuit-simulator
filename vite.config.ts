@@ -8,6 +8,11 @@ export default defineConfig({
   // Served from https://zrumyk.github.io/quantum-circuit-simulator/
   base: '/quantum-circuit-simulator/',
   plugins: [react(), tailwindcss()],
+  build: {
+    // The lazily loaded 3D Bloch sphere chunk (three.js + React Three Fiber) is about 0.9 MB
+    // minified; it is fetched only when a sphere is shown, never on the first render.
+    chunkSizeWarningLimit: 1000,
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],

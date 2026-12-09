@@ -253,6 +253,15 @@ export const en = {
     lengthHint:
       'Bloch vector (x, y, z). A length |r| below 1 means the qubit is entangled with others: it has no state of its own.',
   },
+  bloch: {
+    title: 'Bloch spheres',
+    choose: 'Qubit shown in 3D',
+    vector: (qubit: string, x: string, y: string, z: string, length: string) =>
+      `Bloch vector of ${qubit}: x ${x}, y ${y}, z ${z}, length ${length}`,
+    turn: 'Drag or use the arrow keys to turn the sphere.',
+    shortHint:
+      'A shorter arrow means the qubit is entangled with others; at the centre it has no direction of its own.',
+  },
   units: {
     qubits: (count: number) => plural('en', count, { one: '# qubit', other: '# qubits' }),
   },

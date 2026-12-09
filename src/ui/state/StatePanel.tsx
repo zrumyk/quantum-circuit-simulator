@@ -8,6 +8,7 @@ import { hasMeasurements, useWorkspace } from '../../state/workspace'
 import type { RunSummary } from '../../worker/protocol'
 import { qubitName } from '../circuit/describe'
 import { captionText } from './caption-text'
+import { BlochPanel } from '../bloch/BlochPanel'
 import { MathPanel } from '../math/MathPanel'
 import { AmplitudeView } from './AmplitudeView'
 import { Player } from './Player'
@@ -84,6 +85,12 @@ export function StatePanel({ circuit, status }: { circuit: Circuit; status: Simu
             {step === 0 ? t.state.initialState : t.state.afterStep(step)}
           </h3>
           <AmplitudeView data={amplitudeData(summary.outcomes, result.numQubits)} />
+          <div className="mt-4">
+            <BlochPanel
+              bloch={summary.bloch}
+              qubits={Array.from({ length: result.numQubits }, (_, q) => q)}
+            />
+          </div>
         </div>
       )}
       {result && summary && (
