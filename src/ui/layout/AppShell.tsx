@@ -7,6 +7,7 @@ import { type SimulationStatus, useSimulation } from '../../state/use-simulation
 import { useWorkspace } from '../../state/workspace'
 import { currentStep, usePlayer } from '../../state/player'
 import { useSubset } from '../../state/use-subset'
+import { useStepAnimation } from '../../state/animation'
 import { useView, visibleQubitList } from '../../state/view'
 import { CircuitPanel } from '../editor/CircuitPanel'
 import { EditorDnd } from '../editor/EditorDnd'
@@ -77,6 +78,7 @@ export function AppShell() {
     [visibleRange, circuit.numQubits],
   )
   const subset = useSubset(circuit, seed, result, step, visible)
+  useStepAnimation(circuit, seed, result)
 
   const sideRef = usePanelRef()
   const [sideCollapsed, setSideCollapsed] = useState(false)

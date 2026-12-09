@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { useAnimation } from '../../state/animation'
 import { useSettings } from '../../state/settings'
 import { type Range, useView } from '../../state/view'
 import type { RunSummary } from '../../worker/protocol'
@@ -36,6 +37,8 @@ export function StateLayer({
 }) {
   const visibleQubits = useView((s) => s.visibleQubits)
   const visibleColumns = useView((s) => s.visibleColumns)
+  // The column being animated shows the animation's frame (not at the far level).
+  const frame = useAnimation((s) => (g.level === 'far' ? null : s.frame))
   if (g.level === 'far') return null
   const available = Math.min(columns, result.columns.length - 1)
   const [q0, q1] = culled(visibleQubits, numQubits)
@@ -44,9 +47,10 @@ export function StateLayer({
   for (let c = c0; c <= c1; c++) {
     const summary = result.columns[c + 1]
     if (!summary) continue
+    const bloch = frame?.bloch && frame.step === c + 1 ? frame.bloch : summary.bloch
     for (let q = q0; q <= q1; q++) {
       if (g.level === 'middle') {
-        const p = summary.qubitP1[q] ?? 0
+        const p = Math.min(1, Math.max(0, (1 - (bloch[3 * q + 2] ?? 1)) / 2))
         const height = g.row * 0.56
         const w = Math.max(2, 4 * g.zoom)
         const x = g.columnLeft(c) + g.gateWidth - w - 1.5 * g.zoom
@@ -64,7 +68,7 @@ export function StateLayer({
           </g>,
         )
       } else {
-        const [x, y, z] = blochAt(summary.bloch, q)
+        const [x, y, z] = blochAt(bloch, q)
         const size = Math.max(16, Math.min(g.slot, g.row) - 6)
         items.push(
           <BlochMini
@@ -80,9 +84,33 @@ export function StateLayer({
       }
     }
   }
+  const badges =
+    frame && (frame.stage === 'outcome' || frame.stage === 'collapse')
+      ? frame.measurements.map((m) => {
+          const r = Math.max(6, 8 * g.zoom)
+          const x = g.columnX(m.column) + g.gateWidth * 0.32
+          const y = g.wireY(m.qubit) - g.row * 0.3
+          return (
+            <g key={`m${m.qubit}`} data-testid="measure-badge">
+              <circle cx={x} cy={y} r={r} className="fill-accent" />
+              <text
+                x={x}
+                y={y}
+                textAnchor="middle"
+                dominantBaseline="central"
+                className="fill-accent-ink font-mono font-semibold"
+                style={{ fontSize: r * 1.3 }}
+              >
+                {m.outcome}
+              </text>
+            </g>
+          )
+        })
+      : null
   return (
     <g aria-hidden="true" opacity={stale ? 0.5 : 1} data-level={g.level}>
       {items}
+      {badges}
     </g>
   )
 }

@@ -1,5 +1,6 @@
 import type { Circuit } from '../../core/circuit'
 import { amplitudeData } from '../../state/amplitudes'
+import { useAnimation } from '../../state/animation'
 import { captionFor } from '../../state/captions'
 import { currentStep, usePlayer } from '../../state/player'
 import { useMessages, useSettings } from '../../state/settings'
@@ -13,6 +14,7 @@ import { captionText } from './caption-text'
 import { BlochPanel } from '../bloch/BlochPanel'
 import { MathPanel } from '../math/MathPanel'
 import { AmplitudeView } from './AmplitudeView'
+import { MeasurementStageView } from './MeasurementStage'
 import { EntanglementList, MarginalView } from './SubsetView'
 import { Player } from './Player'
 
@@ -66,11 +68,17 @@ export function StatePanel({
   const total = (result?.columns.length ?? circuit.columns.length + 1) || 1
   const step = usePlayer((s) => currentStep(s, total))
   const summary = result?.columns[step]
+  // While a step animates, the views show the animation's frame instead of the step's summary.
+  const animated = useAnimation((s) => (s.frame?.step === step ? s.frame : null))
+  const shownBloch = animated?.bloch ?? summary?.bloch
+  const shownOutcomes = animated?.outcomes
+    ? { ...animated.outcomes, truncated: summary?.outcomes.truncated ?? false }
+    : summary?.outcomes
   const visibleRange = useView((s) => s.visibleQubits)
   const numQubits = result?.numQubits ?? circuit.numQubits
   const visible = visibleQubitList(visibleRange, numQubits)
   const partial = visible.length < numQubits
-  const amplitudes = summary && !partial ? amplitudeData(summary.outcomes, numQubits) : null
+  const amplitudes = shownOutcomes && !partial ? amplitudeData(shownOutcomes, numQubits) : null
   const currentSubset = subset?.subset ?? null
   // A stale result may belong to an older circuit; only caption it when it matches.
   const caption =
@@ -113,6 +121,11 @@ export function StatePanel({
               <p className="text-xs text-ink-muted">{t.subset.hint}</p>
             </div>
           )}
+          {animated?.stage && (
+            <div className="mb-3">
+              <MeasurementStageView records={animated.measurements} stage={animated.stage} />
+            </div>
+          )}
           {amplitudes && <AmplitudeView data={amplitudes} />}
           {partial && currentSubset && (
             <div className={subset?.loading ? 'opacity-60' : undefined}>
@@ -120,7 +133,7 @@ export function StatePanel({
             </div>
           )}
           <div className="mt-4">
-            <BlochPanel bloch={summary.bloch} qubits={visible} />
+            <BlochPanel bloch={shownBloch ?? summary.bloch} qubits={visible} />
           </div>
           {currentSubset && (
             <div className="mt-4">
