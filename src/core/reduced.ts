@@ -217,14 +217,106 @@ export function mutualInformation(state: StateVector, a: number, b: number): num
   return Math.max(0, value)
 }
 
-/** Mutual information of every pair, as a symmetric n×n matrix with zeros on the diagonal. */
+/**
+ * Two-qubit reduced density matrix ρ_ab (local bit 0 = a, bit 1 = b), equal to
+ * `reducedDensityMatrix(state, [a, b])` but in one tight O(2ⁿ) loop that computes only the
+ * upper triangle. Used for all-pairs views, which need it n(n−1)/2 times.
+ */
+export function twoQubitDensityMatrix(state: StateVector, a: number, b: number): DensityMatrix {
+  checkSubset(state, [a, b])
+  const amps = state.amplitudes
+  const lo = Math.min(a, b)
+  const hi = Math.max(a, b)
+  const loMask = (1 << lo) - 1
+  const hiMask = (1 << hi) - 1
+  const oa = 1 << a
+  const ob = 1 << b
+  // Accumulators: diagonal p0…p3 and the upper off-diagonal entries ρ01, ρ02, ρ03, ρ12, ρ13, ρ23.
+  let p0 = 0
+  let p1 = 0
+  let p2 = 0
+  let p3 = 0
+  let r01 = 0
+  let i01 = 0
+  let r02 = 0
+  let i02 = 0
+  let r03 = 0
+  let i03 = 0
+  let r12 = 0
+  let i12 = 0
+  let r13 = 0
+  let i13 = 0
+  let r23 = 0
+  let i23 = 0
+
+  const count = dimension(state) >> 2
+  for (let k = 0; k < count; k++) {
+    // Insert zero bits at positions lo and hi.
+    const x = ((k >> lo) << (lo + 1)) | (k & loMask)
+    const base = ((x >> hi) << (hi + 1)) | (x & hiMask)
+    const j0 = 2 * base
+    const j1 = 2 * (base | oa)
+    const j2 = 2 * (base | ob)
+    const j3 = 2 * (base | oa | ob)
+    const ar = amps[j0]
+    const ai = amps[j0 + 1]
+    const br = amps[j1]
+    const bi = amps[j1 + 1]
+    const cr = amps[j2]
+    const ci = amps[j2 + 1]
+    const dr = amps[j3]
+    const di = amps[j3 + 1]
+    p0 += ar * ar + ai * ai
+    p1 += br * br + bi * bi
+    p2 += cr * cr + ci * ci
+    p3 += dr * dr + di * di
+    // ρ_rc += ψ_r · conj(ψ_c)
+    r01 += ar * br + ai * bi
+    i01 += ai * br - ar * bi
+    r02 += ar * cr + ai * ci
+    i02 += ai * cr - ar * ci
+    r03 += ar * dr + ai * di
+    i03 += ai * dr - ar * di
+    r12 += br * cr + bi * ci
+    i12 += bi * cr - br * ci
+    r13 += br * dr + bi * di
+    i13 += bi * dr - br * di
+    r23 += cr * dr + ci * di
+    i23 += ci * dr - cr * di
+  }
+
+  // prettier-ignore
+  const data = new Float64Array([
+    p0, 0, r01, i01, r02, i02, r03, i03,
+    r01, -i01, p1, 0, r12, i12, r13, i13,
+    r02, -i02, r12, -i12, p2, 0, r23, i23,
+    r03, -i03, r13, -i13, r23, -i23, p3, 0,
+  ])
+  return { numQubits: 2, data }
+}
+
+/** Binary entropy of a qubit from the length of its Bloch vector: eigenvalues (1 ± |r|) / 2. */
+function entropyFromBloch(v: BlochVector): number {
+  const r = Math.min(1, Math.hypot(v.x, v.y, v.z))
+  let entropy = 0
+  for (const lambda of [(1 + r) / 2, (1 - r) / 2]) {
+    if (lambda > 1e-12) entropy -= lambda * Math.log2(lambda)
+  }
+  return entropy
+}
+
+/**
+ * Mutual information of every pair, as a symmetric n×n matrix with zeros on the diagonal.
+ * O(n²·2ⁿ): compute it on request (for example for the visible qubits), not on every frame.
+ */
 export function pairwiseMutualInformation(state: StateVector): Float64Array {
   const n = state.numQubits
   const result = new Float64Array(n * n)
-  const single = Array.from({ length: n }, (_, q) => entanglementEntropy(state, [q]))
+  const single = blochVectors(state).map(entropyFromBloch)
   for (let a = 0; a < n; a++) {
     for (let b = a + 1; b < n; b++) {
-      const value = Math.max(0, single[a] + single[b] - entanglementEntropy(state, [a, b]))
+      const joint = vonNeumannEntropy(twoQubitDensityMatrix(state, a, b))
+      const value = Math.max(0, single[a] + single[b] - joint)
       result[a * n + b] = value
       result[b * n + a] = value
     }

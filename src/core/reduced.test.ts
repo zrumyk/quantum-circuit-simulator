@@ -15,6 +15,7 @@ import {
   pairwiseMutualInformation,
   purity,
   reducedDensityMatrix,
+  twoQubitDensityMatrix,
   vonNeumannEntropy,
 } from './reduced'
 import {
@@ -279,5 +280,25 @@ describe('entropy and correlations', () => {
       expect.closeTo(0, 10),
       0,
     ])
+  })
+
+  it('computes two-qubit matrices and all pairs like the general path', () => {
+    const random = testRandom(35)
+    for (let trial = 0; trial < 12; trial++) {
+      const n = 2 + (trial % 4)
+      const state = randomState(n, random)
+      const [a = 0, b = 1] = distinctQubits(random, n, 2)
+      const fast = Array.from(twoQubitDensityMatrix(state, a, b).data)
+      const slow = Array.from(reducedDensityMatrix(state, [a, b]).data)
+      fast.forEach((x, k) => expect(x).toBeCloseTo(slow[k] ?? Number.NaN, 12))
+
+      const pairs = pairwiseMutualInformation(state)
+      for (let p = 0; p < n; p++) {
+        for (let q = p + 1; q < n; q++) {
+          expect(pairs[p * n + q]).toBeCloseTo(mutualInformation(state, p, q), 9)
+        }
+      }
+    }
+    expect(() => twoQubitDensityMatrix(bell(), 1, 1)).toThrow(RangeError)
   })
 })
