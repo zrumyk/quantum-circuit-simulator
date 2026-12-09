@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.3.0](https://github.com/zrumyk/quantum-circuit-simulator/compare/v0.2.0...v0.3.0) (2026-12-09)
+
+
+### Features
+
+* **viz:** add a shots panel with outcome counts and seed control ([#32](https://github.com/zrumyk/quantum-circuit-simulator/issues/32)) ([2262107](https://github.com/zrumyk/quantum-circuit-simulator/commit/2262107a8435e27a234b3db906104c69c5eda9b7))
+* **viz:** add Bloch spheres, 3D in the state panel and 2D minis ([#28](https://github.com/zrumyk/quantum-circuit-simulator/issues/28)) ([9f114bd](https://github.com/zrumyk/quantum-circuit-simulator/commit/9f114bd80c6b8aeccc7c8e6d3d0764d9eda9998c))
+* **viz:** add semantic zoom to the circuit with three detail levels ([#29](https://github.com/zrumyk/quantum-circuit-simulator/issues/29)) ([a5cde5f](https://github.com/zrumyk/quantum-circuit-simulator/commit/a5cde5fe2709501c6a6d7529ca7a33de1e79dc3a))
+* **viz:** animate steps along the real path and stage measurements ([#31](https://github.com/zrumyk/quantum-circuit-simulator/issues/31)) ([185f96b](https://github.com/zrumyk/quantum-circuit-simulator/commit/185f96b1420fc2d17b05e9e08a095491fec319bf))
+* **viz:** show amplitudes as circles or bars and add a math panel ([#27](https://github.com/zrumyk/quantum-circuit-simulator/issues/27)) ([f08bf48](https://github.com/zrumyk/quantum-circuit-simulator/commit/f08bf48b5c4ee80bc95841c2f19093444a2e49d8))
+* **viz:** show honest partial views and entanglement links ([#30](https://github.com/zrumyk/quantum-circuit-simulator/issues/30)) ([03e76c3](https://github.com/zrumyk/quantum-circuit-simulator/commit/03e76c38493da96ab2735d74ffa29c99baa5778b))
+* **viz:** zoom the circuit with a two-finger pinch on touch screens ([#33](https://github.com/zrumyk/quantum-circuit-simulator/issues/33)) ([8ff6806](https://github.com/zrumyk/quantum-circuit-simulator/commit/8ff680635bdf058c86d404e0361f337861700364))
+* **worker:** add amplitudes, transition frames, subset summaries and shots ([#25](https://github.com/zrumyk/quantum-circuit-simulator/issues/25)) ([b53e80b](https://github.com/zrumyk/quantum-circuit-simulator/commit/b53e80bd862249b9b246302872b0481c5fcafbcf))
+
+
+### Documentation
+
+* mark v0.3.0 complete in the roadmap ([#34](https://github.com/zrumyk/quantum-circuit-simulator/issues/34)) ([fad64bc](https://github.com/zrumyk/quantum-circuit-simulator/commit/fad64bceb806725a74ccb3283800f27be81a963f))
+
 ## [0.2.0](https://github.com/zrumyk/quantum-circuit-simulator/compare/v0.1.0...v0.2.0) (2026-12-09)
 
 
