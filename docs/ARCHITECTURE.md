@@ -124,7 +124,9 @@ as transferable `ArrayBuffer`s rather than copied.
 ## UI
 
 - Layout: gate palette on the left, the circuit on top, the state panel with the player below;
-  panels can be resized and collapsed.
+  panels can be resized (mouse or arrow keys on a separator) and the left panel collapses
+  (`react-resizable-panels`). Until the editor lands, the left panel lists example circuits and the
+  circuit view is a read-only SVG drawing with a step list for screen readers.
 - The state updates live on every edit (debounced; superseded worker runs are cancelled).
 - React 19 function components, Tailwind CSS v4 with design tokens defined in `src/index.css`.
 - Light and dark themes via `color-scheme` and `light-dark()` tokens, overridable with a class on

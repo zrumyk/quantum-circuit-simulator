@@ -35,9 +35,13 @@ describe('App', () => {
     const group = screen.getByRole('group', { name: 'Theme' })
     expect(group).toBeInTheDocument()
 
-    await user.click(screen.getByRole('radio', { name: 'Dark' }))
+    const dark = screen.getByRole('radio', { name: 'Dark' })
+    await user.click(dark)
     expect(document.documentElement).toHaveClass('dark')
 
+    // In jsdom (no layout) a click leaves focus on a panel element instead of the radio, so focus
+    // it explicitly to test keyboard navigation; real browsers were checked by hand.
+    dark.focus()
     await user.keyboard('{ArrowRight}')
     expect(screen.getByRole('radio', { name: 'System' })).toBeChecked()
     expect(document.documentElement).not.toHaveClass('dark')
