@@ -16,6 +16,7 @@
   --color-gate-phase: light-dark(#7c3aed, #a78bfa);
   --color-gate-rotation: light-dark(#b45309, #fbbf24);
   --color-gate-measure: light-dark(#475569, #94a3b8);
+  --color-entangle: light-dark(#c026d3, #e879f9);
 }
 
 :root {
