@@ -64,3 +64,23 @@ describe('semantic zoom', () => {
     expect(useView.getState().zoom).toBe(0.3)
   })
 })
+
+const touch = (x: number) => ({ clientX: x, clientY: 100, identifier: x }) as unknown as Touch
+
+describe('touch pinch', () => {
+  it('zooms with two fingers moving apart', () => {
+    setup()
+    const viewport = screen.getByTestId('circuit-viewport')
+    const fire = (type: string, xs: number[]) => {
+      const event = new Event(type, { bubbles: true, cancelable: true })
+      Object.defineProperty(event, 'touches', { value: xs.map(touch) })
+      viewport.dispatchEvent(event)
+    }
+    fire('touchstart', [100, 200])
+    fire('touchmove', [50, 250])
+    expect(useView.getState().zoom).toBeCloseTo(2, 10)
+    fire('touchend', [])
+    fire('touchmove', [0, 300])
+    expect(useView.getState().zoom).toBeCloseTo(2, 10)
+  })
+})

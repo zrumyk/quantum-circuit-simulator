@@ -14,8 +14,9 @@ import { ZoomControls } from './ZoomControls'
 const WHEEL_ZOOM = 0.0025
 
 /**
- * Tracks which qubits and columns are on screen, zooms with Ctrl + wheel or a pinch around the
- * pointer. Returns the viewport's ref and a function that fits the circuit into it.
+ * Tracks which qubits and columns are on screen, zooms with Ctrl + wheel, a trackpad pinch or a
+ * two-finger pinch on touch screens, around the pointer. Returns the viewport's ref and a
+ * function that fits the circuit into it.
  */
 function useCanvasViewport() {
   const viewport = useRef<HTMLDivElement>(null)
@@ -83,7 +84,52 @@ function useCanvasViewport() {
       view.setZoom(view.zoom * Math.exp(-event.deltaY * WHEEL_ZOOM))
     }
     element.addEventListener('wheel', onWheel, { passive: false })
+
+    // Two-finger pinch on touch screens, around the midpoint of the fingers.
+    let pinch: { distance: number; zoom: number } | null = null
+    const spread = (touches: TouchList) => {
+      const a = touches[0]
+      const b = touches[1]
+      if (!a || !b) return null
+      return {
+        distance: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+        x: (a.clientX + b.clientX) / 2,
+        y: (a.clientY + b.clientY) / 2,
+      }
+    }
+    const onTouchStart = (event: TouchEvent) => {
+      const s = event.touches.length === 2 ? spread(event.touches) : null
+      pinch = s && s.distance > 0 ? { distance: s.distance, zoom: useView.getState().zoom } : null
+    }
+    const onTouchMove = (event: TouchEvent) => {
+      const s = pinch && event.touches.length === 2 ? spread(event.touches) : null
+      if (!pinch || !s) return
+      event.preventDefault()
+      const view = useView.getState()
+      const g = geometry(view.zoom)
+      const rect = element.getBoundingClientRect()
+      const px = s.x - rect.left
+      const py = s.y - rect.top
+      anchor.current = {
+        x: (element.scrollLeft + px - LEFT) / g.column,
+        y: (element.scrollTop + py - TOP) / g.row,
+        px,
+        py,
+      }
+      view.setZoom(pinch.zoom * (s.distance / pinch.distance))
+    }
+    const onTouchEnd = (event: TouchEvent) => {
+      if (event.touches.length < 2) pinch = null
+    }
+    element.addEventListener('touchstart', onTouchStart, { passive: true })
+    element.addEventListener('touchmove', onTouchMove, { passive: false })
+    element.addEventListener('touchend', onTouchEnd, { passive: true })
+    element.addEventListener('touchcancel', onTouchEnd, { passive: true })
     return () => {
+      element.removeEventListener('touchstart', onTouchStart)
+      element.removeEventListener('touchmove', onTouchMove)
+      element.removeEventListener('touchend', onTouchEnd)
+      element.removeEventListener('touchcancel', onTouchEnd)
       observer.disconnect()
       element.removeEventListener('scroll', measure)
       element.removeEventListener('wheel', onWheel)
