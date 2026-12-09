@@ -9,6 +9,20 @@
       content="Interactive quantum computer simulator in the browser: circuit editor, state visualizations and classic quantum algorithms."
     />
     <title>Quantum Circuit Simulator</title>
+    <script>
+      // Apply the saved theme and language before the first paint (see src/state/settings.ts).
+      try {
+        var saved = JSON.parse(localStorage.getItem('qcs-settings') || '{}').state || {}
+        if (saved.theme === 'light' || saved.theme === 'dark') {
+          document.documentElement.classList.add(saved.theme)
+        }
+        if (saved.language === 'en' || saved.language === 'uk') {
+          document.documentElement.lang = saved.language
+        }
+      } catch (error) {
+        // Unreadable storage: keep the defaults.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

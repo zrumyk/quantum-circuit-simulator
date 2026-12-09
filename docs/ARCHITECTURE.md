@@ -93,9 +93,14 @@ transferable `ArrayBuffer`s rather than copied.
   `<html>`.
 - Every drag-and-drop action has a keyboard alternative.
 
-Candidate libraries, chosen when the milestone that needs them starts: an application state store
-(e.g. Zustand), a drag-and-drop toolkit (e.g. dnd-kit), React Three Fiber for Bloch spheres,
-CodeMirror 6 for the code editor, and an i18n library.
+- **Settings and i18n.** User preferences (theme, language) live in a small Zustand store
+  persisted to `localStorage`; stored values are validated on load. An inline script in
+  `index.html` applies the saved theme before the first paint. Translations are typed TypeScript
+  dictionaries in `src/i18n/` (English defines the shape, so a missing Ukrainian key is a compile
+  error) with plurals from `Intl.PluralRules`. The first-visit language follows the browser.
+
+Libraries still to be chosen when their milestone starts: a drag-and-drop toolkit (e.g. dnd-kit),
+React Three Fiber for Bloch spheres and CodeMirror 6 for the code editor.
 
 ## Delivery
 

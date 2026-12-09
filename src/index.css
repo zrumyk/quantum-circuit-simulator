@@ -7,6 +7,10 @@
   --color-surface: light-dark(#f8fafc, #0b1020);
   --color-ink: light-dark(#0f172a, #e2e8f0);
   --color-ink-muted: light-dark(#475569, #94a3b8);
+  --color-panel: light-dark(#ffffff, #111833);
+  --color-line: light-dark(#e2e8f0, #1f2a44);
+  --color-accent: light-dark(#0e7490, #22d3ee);
+  --color-accent-ink: light-dark(#ffffff, #082f49);
 }
 
 :root {
