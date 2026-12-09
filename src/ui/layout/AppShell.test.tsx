@@ -3,13 +3,15 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DICTIONARIES } from '../../i18n/messages'
 import { useSettings } from '../../state/settings'
-import { useWorkspace } from '../../state/workspace'
+import { useEditor } from '../../state/editor'
+import { DEMOS, useWorkspace } from '../../state/workspace'
 import { describeOperation } from '../circuit/describe'
 import { AppShell } from './AppShell'
 
 beforeEach(() => {
   useSettings.setState({ theme: 'system', language: 'en' })
-  useWorkspace.setState({ demo: 'bell', seed: 1 })
+  useWorkspace.setState({ seed: 1 })
+  useEditor.setState({ circuit: DEMOS.bell, past: [], future: [], cursor: { column: 0, qubit: 0 } })
 })
 
 function probabilityRows() {
@@ -21,23 +23,35 @@ function probabilityRows() {
 }
 
 describe('AppShell', () => {
-  it('simulates the selected example and shows its probabilities', async () => {
+  it('simulates the circuit in the editor and loads examples', async () => {
     const user = userEvent.setup()
     render(<AppShell />)
-    expect(screen.getByRole('img', { name: 'Circuit with 2 qubits and 2 steps' })).toBeVisible()
+    const grid = screen.getByRole('grid', { name: 'Circuit editor' })
+    expect(within(grid).getAllByRole('row')).toHaveLength(2)
     await waitFor(() => expect(probabilityRows()).toEqual(['|00⟩50%', '|11⟩50%']))
-    expect(screen.getByRole('status')).toHaveTextContent(/2 qubits · simulated in/)
+    expect(screen.getByText(/2 qubits · simulated in/)).toBeInTheDocument()
 
-    await user.click(screen.getByRole('radio', { name: /GHZ state/ }))
-    expect(screen.getByRole('img', { name: 'Circuit with 3 qubits and 3 steps' })).toBeVisible()
+    await user.click(screen.getByRole('button', { name: /GHZ state/ }))
+    expect(within(grid).getAllByRole('row')).toHaveLength(3)
+    expect(
+      screen.getByRole('gridcell', { name: 'q1, step 3: X on q2, controlled by q1' }),
+    ).toBeInTheDocument()
     await waitFor(() => expect(probabilityRows()).toEqual(['|000⟩50%', '|111⟩50%']))
-    expect(screen.getByText('Step 3: X on q2, controlled by q1')).toBeInTheDocument()
+  })
+
+  it('inserts the clicked palette gate at the selected cell', async () => {
+    const user = userEvent.setup()
+    render(<AppShell />)
+    await user.click(screen.getByRole('gridcell', { name: 'q1, step 1: empty' }))
+    await user.click(screen.getByRole('button', { name: 'Pauli X (NOT)' }))
+    expect(screen.getByRole('gridcell', { name: 'q1, step 1: X on q1' })).toBeInTheDocument()
+    await waitFor(() => expect(probabilityRows()).toEqual(['|01⟩50%', '|10⟩50%']))
   })
 
   it('shows agreeing measurement results and measures again with a new seed', async () => {
     const user = userEvent.setup()
-    useWorkspace.setState({ demo: 'measuredBell', seed: 1 })
     render(<AppShell />)
+    await user.click(screen.getByRole('button', { name: /Measuring a Bell pair/ }))
     const measured = await screen.findByText(/^q0 = [01], q1 = [01]$/)
     const [, first, second] = /q0 = ([01]), q1 = ([01])/.exec(measured.textContent ?? '') ?? []
     expect(first).toBeDefined()
@@ -48,10 +62,15 @@ describe('AppShell', () => {
     expect(useWorkspace.getState().seed).not.toBe(1)
   })
 
-  it('has a labelled toggle for the examples panel', () => {
+  it('has a labelled toggle for the side panel and gate tooltips', async () => {
+    const user = userEvent.setup()
     render(<AppShell />)
-    const toggle = screen.getByRole('button', { name: 'Hide examples' })
+    const toggle = screen.getByRole('button', { name: 'Hide gates' })
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    const hadamard = screen.getByRole('button', { name: 'Hadamard' })
+    await user.hover(hadamard)
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/Turns \|0⟩ and \|1⟩.*Key: H/)
+    expect(hadamard).toHaveAccessibleDescription(/equal superpositions/)
   })
 })
 

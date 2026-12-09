@@ -1,5 +1,6 @@
 import { create } from 'zustand'
-import { type Circuit, emptyCircuit } from '../core/circuit'
+import type { Circuit } from '../core/circuit'
+import { DEMOS } from './workspace'
 
 /** Most undo steps kept; older ones are dropped. */
 export const HISTORY_LIMIT = 200
@@ -30,8 +31,6 @@ interface EditorStore {
   setCursor(cell: Cell): void
 }
 
-export const DEFAULT_QUBITS = 3
-
 function clampCursor(cursor: Cell, circuit: Circuit): Cell {
   return {
     column: Math.min(Math.max(0, cursor.column), circuit.columns.length),
@@ -52,7 +51,7 @@ export const useEditor = create<EditorStore>()((set, get) => {
   }
 
   return {
-    circuit: emptyCircuit(DEFAULT_QUBITS),
+    circuit: DEMOS.bell,
     past: [],
     future: [],
     cursor: { column: 0, qubit: 0 },

@@ -11,6 +11,11 @@
   --color-line: light-dark(#e2e8f0, #1f2a44);
   --color-accent: light-dark(#0e7490, #22d3ee);
   --color-accent-ink: light-dark(#ffffff, #082f49);
+  --color-danger: light-dark(#b91c1c, #f87171);
+  --color-gate-basic: light-dark(#0e7490, #22d3ee);
+  --color-gate-phase: light-dark(#7c3aed, #a78bfa);
+  --color-gate-rotation: light-dark(#b45309, #fbbf24);
+  --color-gate-measure: light-dark(#475569, #94a3b8);
 }
 
 :root {

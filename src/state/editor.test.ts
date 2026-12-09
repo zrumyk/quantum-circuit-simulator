@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { emptyCircuit } from '../core/circuit'
 import { placeOperation } from './circuit-edit'
-import { DEFAULT_QUBITS, HISTORY_LIMIT, useEditor } from './editor'
+import { HISTORY_LIMIT, useEditor } from './editor'
+
+const DEFAULT_QUBITS = 3
 
 const reset = () =>
   useEditor.setState({
