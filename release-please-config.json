@@ -4,6 +4,7 @@
     ".": {
       "release-type": "node",
       "package-name": "quantum-circuit-simulator",
+      "include-component-in-tag": false,
       "initial-version": "0.1.0",
       "bump-minor-pre-major": true,
       "changelog-sections": [
