@@ -58,6 +58,19 @@ describe('step captions', () => {
     ])
   })
 
+  it('notices a phase change on an entangled qubit', () => {
+    // Bell pair, then Z on q1: (|00⟩ − |11⟩)/√2. Both Bloch vectors stay zero.
+    const circuit: Circuit = {
+      numQubits: 2,
+      columns: [
+        [gate('H', 0)],
+        [{ kind: 'gate', gate: 'X', target: 1, controls: [0] }],
+        [gate('Z', 1)],
+      ],
+    }
+    expect(effects(circuit)[2]).toEqual({ type: 'phase' })
+  })
+
   it('reports flips, probability changes and measurements', () => {
     const ry: Operation = { kind: 'gate', gate: 'RY', target: 0, params: [Math.PI / 3] }
     const circuit: Circuit = {

@@ -15,11 +15,15 @@ beforeEach(() => {
 })
 
 function probabilityRows() {
-  const table = screen.getByRole('table', { name: 'Probabilities' })
+  // State and probability columns of the amplitude table.
+  const table = screen.getByRole('table', { name: 'Amplitudes' })
   return within(table)
     .getAllByRole('row')
     .slice(1)
-    .map((row) => row.textContent)
+    .map((row) => {
+      const cells = row.querySelectorAll('th, td')
+      return `${cells[0]?.textContent ?? ''}${cells[2]?.textContent ?? ''}`
+    })
 }
 
 describe('AppShell', () => {

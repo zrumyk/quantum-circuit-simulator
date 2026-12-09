@@ -1,4 +1,5 @@
 import type { Circuit } from '../../core/circuit'
+import { amplitudeData } from '../../state/amplitudes'
 import { captionFor } from '../../state/captions'
 import { currentStep, usePlayer } from '../../state/player'
 import { useMessages, useSettings } from '../../state/settings'
@@ -7,7 +8,8 @@ import { hasMeasurements, useWorkspace } from '../../state/workspace'
 import type { RunSummary } from '../../worker/protocol'
 import { qubitName } from '../circuit/describe'
 import { captionText } from './caption-text'
-import { Histogram } from './Histogram'
+import { MathPanel } from '../math/MathPanel'
+import { AmplitudeView } from './AmplitudeView'
 import { Player } from './Player'
 
 function Measurements({ result, step }: { result: RunSummary; step: number }) {
@@ -81,8 +83,17 @@ export function StatePanel({ circuit, status }: { circuit: Circuit; status: Simu
           <h3 className="mb-2 text-sm text-ink-muted">
             {step === 0 ? t.state.initialState : t.state.afterStep(step)}
           </h3>
-          <Histogram summary={summary} numQubits={result.numQubits} />
+          <AmplitudeView data={amplitudeData(summary.outcomes, result.numQubits)} />
         </div>
+      )}
+      {result && summary && (
+        <MathPanel
+          operations={step > 0 ? (circuit.columns[step - 1] ?? []) : []}
+          step={step}
+          amplitudes={amplitudeData(summary.outcomes, result.numQubits)}
+          bloch={summary.bloch}
+          qubitP1={summary.qubitP1}
+        />
       )}
       {result && hasMeasurements(circuit) && <Measurements result={result} step={step} />}
     </div>

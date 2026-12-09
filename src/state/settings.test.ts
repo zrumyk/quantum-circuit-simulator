@@ -16,7 +16,12 @@ describe('settings store', () => {
     useSettings.getState().setLanguage('uk')
     useSettings.getState().setCaptions(false)
     const stored = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) ?? '{}')
-    expect(stored.state).toEqual({ theme: 'dark', language: 'uk', captions: false })
+    expect(stored.state).toEqual({
+      theme: 'dark',
+      language: 'uk',
+      captions: false,
+      amplitudeView: 'circles',
+    })
   })
 
   it('restores valid values and ignores unknown ones', async () => {
@@ -36,5 +41,18 @@ describe('settings store', () => {
     await useSettings.persist.rehydrate()
     expect(useSettings.getState().theme).toBe('light')
     expect(useSettings.getState().language).toBe('uk')
+
+    localStorage.setItem(
+      SETTINGS_STORAGE_KEY,
+      JSON.stringify({ state: { amplitudeView: 'bars' }, version: 1 }),
+    )
+    await useSettings.persist.rehydrate()
+    expect(useSettings.getState().amplitudeView).toBe('bars')
+    localStorage.setItem(
+      SETTINGS_STORAGE_KEY,
+      JSON.stringify({ state: { amplitudeView: 'pie' }, version: 1 }),
+    )
+    await useSettings.persist.rehydrate()
+    expect(useSettings.getState().amplitudeView).toBe('bars')
   })
 })
