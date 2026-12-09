@@ -1,0 +1,22 @@
+@import 'tailwindcss';
+
+/* Theme switching: the OS preference by default; a `.light` / `.dark` class on <html> overrides it. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-surface: light-dark(#f8fafc, #0b1020);
+  --color-ink: light-dark(#0f172a, #e2e8f0);
+  --color-ink-muted: light-dark(#475569, #94a3b8);
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+:root.light {
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
+}
