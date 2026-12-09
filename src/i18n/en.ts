@@ -291,6 +291,30 @@ export const en = {
     outcome: 'Random outcome drawn',
     collapse: 'The state collapses onto the outcome',
   },
+  shots: {
+    title: 'Shots',
+    hint: 'Run the circuit many times, like real hardware, and count the measured outcomes. Without measurements every qubit is read at the end.',
+    count: 'Number of shots',
+    seed: 'Seed',
+    newSeed: 'New seed',
+    run: 'Run',
+    cancel: 'Cancel',
+    running: 'Running…',
+    invalid: (max: number) => `Choose between 1 and ${max} shots.`,
+    summary: (shots: string, seed: string, sampled: boolean, milliseconds: string) =>
+      `${shots} shots with seed ${seed}, ${
+        sampled ? 'sampled from the final state' : 'each one simulated'
+      }, in ${milliseconds} ms.`,
+    stale: 'These counts belong to an earlier version of the circuit.',
+    outcomes: 'Outcomes',
+    counts: 'Count',
+    frequency: 'Frequency',
+    more: (count: number) =>
+      plural('en', count, {
+        one: '# rarer outcome not shown',
+        other: '# rarer outcomes not shown',
+      }),
+  },
   units: {
     qubits: (count: number) => plural('en', count, { one: '# qubit', other: '# qubits' }),
   },

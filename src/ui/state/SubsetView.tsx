@@ -20,7 +20,7 @@ export function MarginalView({ subset }: { subset: SubsetSummary }) {
       <figcaption className="text-sm font-medium">
         {t.subset.marginals} <span className="font-mono text-xs text-ink-muted">({order})</span>
       </figcaption>
-      <div aria-hidden="true" className="flex items-end gap-1 overflow-x-auto pb-1">
+      <div aria-hidden="true" className="flex items-end gap-1 overflow-x-auto pt-5 pb-1">
         {Array.from(marginals, (p, value) => (
           <div
             key={value}

@@ -188,7 +188,7 @@ export function AmplitudeView({ data }: { data: AmplitudeData }) {
           ))}
         </div>
       ) : (
-        <div aria-hidden="true" className="flex items-end gap-1 overflow-x-auto pb-1">
+        <div aria-hidden="true" className="flex items-end gap-1 overflow-x-auto pt-5 pb-1">
           {entries.map((entry) => (
             <Bar
               key={entry.index}
