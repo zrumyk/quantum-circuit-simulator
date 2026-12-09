@@ -59,7 +59,7 @@ npm run dev        # start the dev server
 npm run check      # lint, format check, typecheck, tests and production build
 ```
 
-Other scripts: `npm test`, `npm run test:watch`, `npm run coverage`, `npm run lint:fix`,
+Other scripts: `npm test`, `npm run test:watch`, `npm run coverage`, `npm run bench`, `npm run lint:fix`,
 `npm run format`, `npm run build`, `npm run preview`.
 
 ## Contributing

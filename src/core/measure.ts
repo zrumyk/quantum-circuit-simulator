@@ -17,7 +17,8 @@ export function probabilityOfOne(state: StateVector, qubit: number): number {
   const bit = 1 << qubit
   const amps = state.amplitudes
   let p = 0
-  for (let i = 0; i < dimension(state); i++) {
+  const size = dimension(state)
+  for (let i = 0; i < size; i++) {
     if ((i & bit) === 0) continue
     p += amps[2 * i] * amps[2 * i] + amps[2 * i + 1] * amps[2 * i + 1]
   }
@@ -57,7 +58,8 @@ export function measureQubit(state: StateVector, qubit: number, random: Random):
   const bit = 1 << qubit
   const factor = 1 / Math.sqrt(probability)
   const amps = state.amplitudes
-  for (let i = 0; i < dimension(state); i++) {
+  const size = dimension(state)
+  for (let i = 0; i < size; i++) {
     const keep = ((i & bit) !== 0) === (outcome === 1)
     amps[2 * i] = keep ? amps[2 * i] * factor : 0
     amps[2 * i + 1] = keep ? amps[2 * i + 1] * factor : 0
