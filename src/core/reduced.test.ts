@@ -301,4 +301,16 @@ describe('entropy and correlations', () => {
     }
     expect(() => twoQubitDensityMatrix(bell(), 1, 1)).toThrow(RangeError)
   })
+
+  it('restricts the pairwise matrix to chosen qubits, in their order', () => {
+    // Bell pair on qubits 0 and 2, qubit 1 alone
+    const state = circuitState(3, [
+      ['H', 0],
+      ['X', 2, [0]],
+      ['H', 1],
+    ])
+    const sub = Array.from(pairwiseMutualInformation(state, [2, 0]))
+    expect(sub).toEqual([0, expect.closeTo(2, 10), expect.closeTo(2, 10), 0])
+    expect(() => pairwiseMutualInformation(state, [0, 3])).toThrow(RangeError)
+  })
 })
