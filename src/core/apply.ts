@@ -80,3 +80,38 @@ export function applySwap(
     amps[2 * j + 1] = im
   }
 }
+
+/**
+ * Applies a 2×2 unitary to the two-dimensional subspace that SWAP exchanges:
+ * basis order (|…a=0, b=1…⟩, |…a=1, b=0…⟩), conditioned on all `controls` being |1⟩.
+ * With the Pauli X matrix this is exactly SWAP; with X^t it is SWAP^t.
+ */
+export function applySwapSubspace(
+  state: StateVector,
+  matrix: Matrix2,
+  a: number,
+  b: number,
+  controls: readonly number[] = [],
+): void {
+  checkQubits(state, [a, b, ...controls])
+  const [m0, m1, m2, m3] = matrix
+  const amps = state.amplitudes
+  const size = 1 << state.numQubits
+  const bitA = 1 << a
+  const bitB = 1 << b
+  const cmask = controlMask(controls)
+
+  for (let j = 0; j < size; j++) {
+    // j has a=1, b=0 (second basis vector); its partner i has a=0, b=1 (first).
+    if ((j & bitA) === 0 || (j & bitB) !== 0 || (j & cmask) !== cmask) continue
+    const i = (j & ~bitA) | bitB
+    const r0 = amps[2 * i]
+    const i0 = amps[2 * i + 1]
+    const r1 = amps[2 * j]
+    const i1 = amps[2 * j + 1]
+    amps[2 * i] = m0.re * r0 - m0.im * i0 + m1.re * r1 - m1.im * i1
+    amps[2 * i + 1] = m0.re * i0 + m0.im * r0 + m1.re * i1 + m1.im * r1
+    amps[2 * j] = m2.re * r0 - m2.im * i0 + m3.re * r1 - m3.im * i1
+    amps[2 * j + 1] = m2.re * i0 + m2.im * r0 + m3.re * i1 + m3.im * r1
+  }
+}
