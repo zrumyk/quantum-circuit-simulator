@@ -2,13 +2,17 @@ import { type ReactNode, useId, useState } from 'react'
 import { Group, Panel, Separator, usePanelRef } from 'react-resizable-panels'
 import { useMessages } from '../../state/settings'
 import { useEditor } from '../../state/editor'
-import { useSimulation } from '../../state/use-simulation'
+import { useDebounced } from '../../state/use-debounced'
+import { type SimulationStatus, useSimulation } from '../../state/use-simulation'
 import { useWorkspace } from '../../state/workspace'
 import { CircuitPanel } from '../editor/CircuitPanel'
 import { EditorDnd } from '../editor/EditorDnd'
 import { GatePalette } from '../editor/GatePalette'
 import { ExampleList } from '../examples/ExampleList'
 import { StatePanel } from '../state/StatePanel'
+
+/** Pause after the last edit before re-simulating. */
+const LIVE_UPDATE_DELAY_MS = 120
 
 const separatorBase =
   'bg-line transition-colors hover:bg-accent data-[separator=active]:bg-accent focus-visible:bg-accent focus-visible:outline-none'
@@ -35,9 +39,16 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
  */
 export function AppShell() {
   const t = useMessages()
-  const circuit = useEditor((s) => s.circuit)
+  const edited = useEditor((s) => s.circuit)
   const seed = useWorkspace((s) => s.seed)
-  const status = useSimulation(circuit, seed)
+  // Live update: every edit re-simulates once editing pauses briefly; a newer run supersedes an
+  // older one in the worker.
+  const circuit = useDebounced(edited, LIVE_UPDATE_DELAY_MS)
+  const simulated = useSimulation(circuit, seed)
+  const status: SimulationStatus =
+    edited !== circuit && simulated.status === 'done'
+      ? { status: 'running', previous: simulated.result }
+      : simulated
 
   const sideRef = usePanelRef()
   const [sideCollapsed, setSideCollapsed] = useState(false)
