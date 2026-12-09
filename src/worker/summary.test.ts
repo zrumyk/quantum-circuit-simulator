@@ -22,6 +22,12 @@ describe('topOutcomes', () => {
       expect.closeTo(0.5, 12),
     ])
     expect(outcomes.truncated).toBe(false)
+    expect(Array.from(outcomes.amplitudes)).toEqual([
+      expect.closeTo(Math.SQRT1_2, 12),
+      0,
+      expect.closeTo(Math.SQRT1_2, 12),
+      0,
+    ])
   })
 
   it('keeps exactly the most likely outcomes of a large register', () => {

@@ -1,9 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import type { Circuit, Operation } from '../core/circuit'
-import { mutualInformation } from '../core/reduced'
+import { gatePowerMatrix } from '../core/interpolate'
+import { blochVectors, marginalProbabilities, mutualInformation } from '../core/reduced'
 import { runCircuit } from '../core/simulator'
-import { createEngine, type Engine } from './engine'
+import { createEngine, type Engine, transitionFrames } from './engine'
 import type { WorkerRequest, WorkerResponse } from './protocol'
+import { zeroState } from '../core/state-vector'
+import { applyMatrix } from '../core/apply'
 
 const ghz: Circuit = {
   numQubits: 3,
@@ -117,5 +120,129 @@ describe('simulation engine', () => {
     await send({ type: 'cancel', id: 5 })
     await job
     expect(responses).toEqual([{ type: 'cancelled', id: 5 }])
+  })
+
+  it('samples the real path through a column', async () => {
+    const { send, responses } = setup()
+    await send({ type: 'frames', id: 1, circuit: ghz, seed: 1, column: 0, count: 4 })
+    const [response] = responses
+    expect(response?.type).toBe('frames')
+    if (response?.type !== 'frames') return
+    const { frames } = response
+    expect(frames.count).toBe(4)
+    expect(Array.from(frames.indices)).toEqual([0, 1])
+    // Frame k is H^(k/4) applied to |000⟩: compare with the core directly.
+    for (let k = 0; k <= 4; k++) {
+      const state = zeroState(3)
+      applyMatrix(state, gatePowerMatrix('H', [], k / 4), 0)
+      const expected = blochVectors(state)[0]
+      expect(frames.bloch[3 * (k * 3)]).toBeCloseTo(expected?.x ?? NaN, 12)
+      expect(frames.bloch[3 * (k * 3) + 2]).toBeCloseTo(expected?.z ?? NaN, 12)
+      expect(frames.amplitudes[2 * (k * 2 + 1)]).toBeCloseTo(state.amplitudes[2], 12)
+    }
+    // The last frame is the state after H: |+⟩ on qubit 0.
+    expect(frames.bloch[3 * 4 * 3]).toBeCloseTo(1, 12)
+  })
+
+  it('ends the frames of a measuring column before the collapse', () => {
+    const before = zeroState(1)
+    applyMatrix(before, gatePowerMatrix('H', [], 1), 0)
+    const frames = transitionFrames(before, [{ kind: 'measure', target: 0 }], 0, 2)
+    // Measurement is not unitary: every frame keeps the superposition.
+    expect(frames.bloch[3 * 2]).toBeCloseTo(1, 12)
+  })
+
+  it('rejects frame requests outside the circuit or with a bad count', async () => {
+    const { send, responses } = setup()
+    await send({ type: 'frames', id: 1, circuit: ghz, seed: 1, column: 9, count: 4 })
+    await send({ type: 'frames', id: 2, circuit: ghz, seed: 1, column: 0, count: 0 })
+    expect(responses.map((r) => r.type)).toEqual(['error', 'error'])
+  })
+
+  it('summarises a subset: joint marginals and pairwise information', async () => {
+    const { send, responses } = setup()
+    await send({ type: 'subset', id: 1, circuit: ghz, seed: 1, column: 2, qubits: [0, 2] })
+    const [response] = responses
+    if (response?.type !== 'subset') throw new Error('expected a subset response')
+    const state = runCircuit({ ...ghz, columns: ghz.columns.slice(0, 3) }, { seed: 1 }).state
+    expect(Array.from(response.subset.marginals)).toEqual(
+      Array.from(marginalProbabilities(state, [0, 2])),
+    )
+    expect(response.subset.pairwise[1]).toBeCloseTo(1, 10)
+  })
+
+  it('skips the joint marginals of a large subset', async () => {
+    const { send, responses } = setup()
+    const qubits = Array.from({ length: 7 }, (_, q) => q)
+    await send({
+      type: 'subset',
+      id: 1,
+      circuit: { numQubits: 7, columns: [] },
+      seed: 1,
+      column: -1,
+      qubits,
+    })
+    const [response] = responses
+    if (response?.type !== 'subset') throw new Error('expected a subset response')
+    expect(response.subset.marginals).toHaveLength(0)
+    expect(response.subset.pairwise).toHaveLength(49)
+  })
+
+  it('counts shots by sampling the final state when measurements can be deferred', async () => {
+    const { send, responses } = setup()
+    await send({ type: 'shots', id: 1, circuit: ghz, seed: 5, shots: 2000 })
+    const [response] = responses
+    if (response?.type !== 'shots') throw new Error('expected a shots response')
+    const { shots } = response
+    expect(shots.sampledAtEnd).toBe(true)
+    expect(shots.qubits).toEqual([0, 1])
+    expect(Array.from(shots.outcomes)).toEqual([0, 3])
+    const total = Array.from(shots.counts).reduce((a, b) => a + b, 0)
+    expect(total).toBe(2000)
+    expect(shots.counts[0] ?? 0).toBeGreaterThan(850)
+    expect(shots.counts[0] ?? 0).toBeLessThan(1150)
+  })
+
+  it('simulates every shot when a measured qubit is used again', async () => {
+    const circuit: Circuit = {
+      numQubits: 2,
+      columns: [
+        [{ kind: 'gate', gate: 'H', target: 0 }],
+        [{ kind: 'measure', target: 0 }],
+        [{ kind: 'gate', gate: 'X', target: 1, controls: [0] }],
+        [{ kind: 'measure', target: 1 }],
+      ],
+    }
+    const { send, responses } = setup()
+    await send({ type: 'shots', id: 1, circuit, seed: 9, shots: 400 })
+    await send({ type: 'shots', id: 2, circuit, seed: 9, shots: 400 })
+    const [first, second] = responses
+    if (first?.type !== 'shots' || second?.type !== 'shots') throw new Error('expected shots')
+    expect(first.shots.sampledAtEnd).toBe(false)
+    // The two qubits always agree: outcomes 00 and 11 only.
+    expect(Array.from(first.shots.outcomes)).toEqual([0, 3])
+    // The same seed gives the same counts.
+    expect(Array.from(second.shots.counts)).toEqual(Array.from(first.shots.counts))
+  })
+
+  it('reads out every qubit of a circuit without measurements', async () => {
+    const { send, responses } = setup()
+    await send({
+      type: 'shots',
+      id: 1,
+      circuit: { numQubits: 2, columns: [[{ kind: 'gate', gate: 'X', target: 1 }]] },
+      seed: 1,
+      shots: 10,
+    })
+    const [response] = responses
+    if (response?.type !== 'shots') throw new Error('expected a shots response')
+    expect(Array.from(response.shots.outcomes)).toEqual([2])
+    expect(Array.from(response.shots.counts)).toEqual([10])
+  })
+
+  it('rejects a bad shot count', async () => {
+    const { send, responses } = setup()
+    await send({ type: 'shots', id: 1, circuit: ghz, seed: 1, shots: 0 })
+    expect(responses[0]?.type).toBe('error')
   })
 })

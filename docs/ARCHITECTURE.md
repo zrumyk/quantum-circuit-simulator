@@ -106,13 +106,19 @@ only when every qubit is visible and the register is small.
 ## Concurrency
 
 Simulation runs in a Web Worker (`src/worker/`) so the interface stays responsive. The protocol
-is a small set of typed messages (`run`, `state`, `pairwise`, `cancel`); large arrays are passed
-as transferable `ArrayBuffer`s rather than copied.
+is a small set of typed messages (`run`, `state`, `pairwise`, `frames`, `subset`, `shots`,
+`cancel`); large arrays are passed as transferable `ArrayBuffer`s rather than copied.
 
 - **Summaries, not snapshots.** A run returns, for the initial state and after every column, what
-  the views need: P(1) per qubit, Bloch vectors, the most likely outcomes (all of them up to 12
-  qubits, the top 256 above) and measurements. Full state vectors (16 MiB each at 20 qubits) are
+  the views need: P(1) per qubit, Bloch vectors, the most likely outcomes with their complex
+  amplitudes (all of them up to 12 qubits, the top 256 above) and measurements. Full state vectors (16 MiB each at 20 qubits) are
   not sent per column.
+- **On request.** `frames` samples one column's transition along the real path Uᵗ (Bloch vectors
+  and the amplitudes of the likely basis states per frame) for animation; `subset` returns the
+  joint marginal probabilities (up to 6 qubits) and pairwise mutual information of a set of
+  qubits; `shots` runs the circuit many times and counts the measured outcomes. When no operation
+  touches a qubit after its measurement, shots simulate once and sample the final state
+  (`src/core/shots.ts`); otherwise every shot is simulated.
 - **Stateless and deterministic.** Every request carries the circuit and the seed. The full state
   of a column, or its pairwise correlations, are recomputed on request; with the same seed the
   measurements come out the same.

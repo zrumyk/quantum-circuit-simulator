@@ -77,9 +77,16 @@ export function topOutcomes(state: StateVector, limit = TOP_OUTCOMES): Outcomes 
   const order = Array.from({ length: count }, (_, k) => k).toSorted(
     (a, b) => heapIndex[a] - heapIndex[b],
   )
+  const indices = Uint32Array.from(order, (k) => heapIndex[k])
+  const amplitudes = new Float64Array(2 * indices.length)
+  indices.forEach((index, j) => {
+    amplitudes[2 * j] = amps[2 * index]
+    amplitudes[2 * j + 1] = amps[2 * index + 1]
+  })
   return {
-    indices: Uint32Array.from(order, (k) => heapIndex[k]),
+    indices,
     probabilities: Float64Array.from(order, (k) => heapProb[k]),
+    amplitudes,
     truncated,
   }
 }
