@@ -1,9 +1,10 @@
 import { useDraggable, useDroppable } from '@dnd-kit/core'
-import { type KeyboardEvent, useRef } from 'react'
+import { type KeyboardEvent, useId, useRef, useState } from 'react'
 import type { Circuit, Operation } from '../../core/circuit'
 import type { Messages } from '../../i18n/messages'
 import { operationAt, operationCovering, span } from '../../state/circuit-edit'
 import { type Cell, useEditor } from '../../state/editor'
+import { keyCommand } from '../../state/keyboard'
 import type { DragSource } from '../../state/palette'
 import { useMessages } from '../../state/settings'
 import { describeOperation, qubitName } from '../circuit/describe'
@@ -93,7 +94,10 @@ export function CircuitEditor() {
   const circuit = useEditor((s) => s.circuit)
   const cursor = useEditor((s) => s.cursor)
   const setCursor = useEditor((s) => s.setCursor)
+  const edit = useEditor((s) => s.edit)
   const drag = useDragState()
+  const [message, setMessage] = useState('')
+  const instructionsId = useId()
   const gridRef = useRef<HTMLTableElement>(null)
 
   const shown = drag?.target ? (drag.preview ?? circuit) : circuit
@@ -115,19 +119,45 @@ export function CircuitEditor() {
       ?.focus()
   }
 
+  const announce = (text: string) => setMessage(text)
+
   const onKeyDown = (event: KeyboardEvent) => {
-    const moves: Record<string, Cell> = {
-      ArrowLeft: { column: cursor.column - 1, qubit: cursor.qubit },
-      ArrowRight: { column: cursor.column + 1, qubit: cursor.qubit },
-      ArrowUp: { column: cursor.column, qubit: cursor.qubit - 1 },
-      ArrowDown: { column: cursor.column, qubit: cursor.qubit + 1 },
-      Home: { column: 0, qubit: cursor.qubit },
-      End: { column: circuit.columns.length, qubit: cursor.qubit },
-    }
-    const next = moves[event.key]
-    if (!next || event.altKey || event.ctrlKey || event.metaKey) return
+    const command = keyCommand(circuit, cursor, event)
+    if (command.type === 'none') return
     event.preventDefault()
-    select(next)
+    if (command.type === 'cursor') {
+      select(command.cursor)
+      return
+    }
+    if (command.type === 'edit-params') {
+      document.querySelector<HTMLElement>('[data-param-input]')?.focus()
+      return
+    }
+    const position = t.editor.position(qubitName(command.cursor.qubit), command.cursor.column + 1)
+    const before =
+      circuit.columns[cursor.column]?.[
+        operationAt(circuit.columns[cursor.column] ?? [], cursor.qubit)
+      ]
+    if (!command.circuit) {
+      announce(t.editor.announce.notPossible)
+      return
+    }
+    edit(() => command.circuit)
+    select(command.cursor)
+    switch (command.action) {
+      case 'insert':
+        announce(t.editor.announce.placed(command.item ? t.gates[command.item].name : '', position))
+        break
+      case 'remove':
+        announce(t.editor.announce.removed(before ? describeOperation(before, t) : ''))
+        break
+      case 'move':
+        announce(t.editor.announce.moved(before ? describeOperation(before, t) : '', position))
+        break
+      case 'column':
+        announce(cellDescription(command.circuit, command.cursor, t))
+        break
+    }
   }
 
   return (
@@ -202,6 +232,7 @@ export function CircuitEditor() {
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
         role="grid"
         aria-label={t.editor.grid}
+        aria-describedby={instructionsId}
         onKeyDown={onKeyDown}
         className="absolute border-collapse"
         style={{ left: LEFT, top: TOP - ROW / 2 }}
@@ -224,6 +255,12 @@ export function CircuitEditor() {
           ))}
         </tbody>
       </table>
+      <p id={instructionsId} className="sr-only">
+        {t.editor.instructions}
+      </p>
+      <p aria-live="polite" className="sr-only">
+        {message}
+      </p>
     </div>
   )
 }

@@ -4,7 +4,7 @@ import { useMessages } from '../../state/settings'
 import { useEditor } from '../../state/editor'
 import { useSimulation } from '../../state/use-simulation'
 import { useWorkspace } from '../../state/workspace'
-import { CircuitEditor } from '../editor/CircuitEditor'
+import { CircuitPanel } from '../editor/CircuitPanel'
 import { EditorDnd } from '../editor/EditorDnd'
 import { GatePalette } from '../editor/GatePalette'
 import { ExampleList } from '../examples/ExampleList'
@@ -108,7 +108,7 @@ export function AppShell() {
           <Group orientation="vertical">
             <Panel id="circuit" defaultSize="45%" minSize="20%">
               <Section title={t.panels.circuit}>
-                <CircuitEditor />
+                <CircuitPanel />
               </Section>
             </Panel>
             <Separator className={`h-1 ${separatorBase}`} />
