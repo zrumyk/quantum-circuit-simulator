@@ -8,8 +8,9 @@ step.
 
 **Live demo:** https://zrumyk.github.io/quantum-circuit-simulator/
 
-> **Status:** early development. See the [roadmap](docs/ROADMAP.md) for what is planned and
-> what already works.
+> **Status:** v0.1.0. The simulation engine, the Web Worker and the app shell are done: pick an
+> example circuit and see its probabilities. The circuit editor comes next. See the
+> [roadmap](docs/ROADMAP.md).
 
 ## Features (planned)
 

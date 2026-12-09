@@ -11,7 +11,7 @@ Status: ✅ done · 🚧 in progress · ⏳ planned
 - Quality gates: oxlint, Prettier, Vitest, commit hooks, Conventional Commits
 - CI on every pull request, automatic deployment to GitHub Pages, automated releases
 
-## v0.1.0: Simulation core and app shell ⏳
+## v0.1.0: Simulation core and app shell ✅
 
 - Complex arithmetic and a state-vector register stored in a typed array
 - Gate set: I, X, Y, Z, H, S, S†, T, T†, √X, Rx(θ), Ry(θ), Rz(θ), Phase(φ), U(θ, φ, λ);
@@ -22,8 +22,12 @@ Status: ✅ done · 🚧 in progress · ⏳ planned
 - Reduced states of any qubit subset: marginal probabilities, Bloch vectors, entanglement measures
 - Simulation in a Web Worker with a typed message protocol
 - Test suite checking unitarity, norm preservation and known textbook results
-- App shell: layout (gate palette, circuit on top, state panel below), light/dark theme
+- Engine benchmarks at 10, 15 and 20 qubits
+- App shell: resizable layout (left panel, circuit on top, state panel below), light/dark theme
   switcher, English/Ukrainian language switcher
+- Example circuits (superposition, interference, Bell, GHZ, measurement) simulated in the worker,
+  with a read-only circuit drawing and a probability view; the left panel becomes the gate
+  palette with the editor in v0.2.0
 
 ## v0.2.0: Circuit editor ⏳
 
