@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.2.0](https://github.com/zrumyk/quantum-circuit-simulator/compare/v0.1.0...v0.2.0) (2026-12-09)
+
+
+### Features
+
+* **editor:** add angle editing, qubit and step tools, and keyboard editing ([#21](https://github.com/zrumyk/quantum-circuit-simulator/issues/21)) ([60465c1](https://github.com/zrumyk/quantum-circuit-simulator/commit/60465c122c56a6d73bc8a5980118030f8572b758))
+* **editor:** add circuit edits and an editor store with undo/redo ([#18](https://github.com/zrumyk/quantum-circuit-simulator/issues/18)) ([ac1956e](https://github.com/zrumyk/quantum-circuit-simulator/commit/ac1956eaf5beb0dd9860706450e07cd693e902e5))
+* **editor:** add the circuit editor with a gate palette and drag and drop ([#20](https://github.com/zrumyk/quantum-circuit-simulator/issues/20)) ([397389a](https://github.com/zrumyk/quantum-circuit-simulator/commit/397389ac51bc31205a28bf26775ba811b159b4bf))
+* **editor:** re-simulate on every edit and keep the circuit across visits ([#22](https://github.com/zrumyk/quantum-circuit-simulator/issues/22)) ([77e855b](https://github.com/zrumyk/quantum-circuit-simulator/commit/77e855b5edebf6e9eb990ca189a8d5d7a1741221))
+* **viz:** add the player, step captions and a probability histogram ([#23](https://github.com/zrumyk/quantum-circuit-simulator/issues/23)) ([7bdd403](https://github.com/zrumyk/quantum-circuit-simulator/commit/7bdd403b4e4456fd5f0e6af44cf412ac75d5da63))
+
+
+### Documentation
+
+* mark v0.2.0 complete in the roadmap ([#24](https://github.com/zrumyk/quantum-circuit-simulator/issues/24)) ([a5e5956](https://github.com/zrumyk/quantum-circuit-simulator/commit/a5e59563ea4531d07f72afc21ee7670ca7b33dfc))
+
 ## 0.1.0 (2026-12-09)
 
 
