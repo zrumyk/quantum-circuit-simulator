@@ -272,6 +272,20 @@ export const en = {
     level: (level: string, percent: number) => `Zoom ${percent} %, ${level} view`,
     levels: { far: 'overview', middle: 'gates', close: 'close-up' },
   },
+  subset: {
+    showing: (range: string, total: number) => `Visible qubits: ${range} of ${total}`,
+    hint: 'Only part of the register is on screen. Qubits entangled with the rest have no amplitudes of their own, so this view shows what is physical for them: joint probabilities, Bloch vectors and correlations.',
+    marginals: 'Joint probabilities of the visible qubits',
+    tooMany:
+      'Too many visible qubits to list their joint probabilities; zoom in or scroll to see fewer.',
+    entanglement: 'Entanglement and correlation',
+    entanglementHint:
+      'Mutual information between qubits: 2 bits for a Bell pair, 1 bit for a classical correlation.',
+    pair: (a: string, b: string, bits: string, value: number) =>
+      `${a} ↔ ${b}: ${bits} ${value === 1 ? 'bit' : 'bits'}`,
+    none: 'The visible qubits are not correlated.',
+    outside: (qubit: string) => `${qubit} is entangled with qubits outside the view.`,
+  },
   units: {
     qubits: (count: number) => plural('en', count, { one: '# qubit', other: '# qubits' }),
   },

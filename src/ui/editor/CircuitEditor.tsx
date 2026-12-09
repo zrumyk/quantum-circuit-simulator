@@ -11,7 +11,8 @@ import { useMessages } from '../../state/settings'
 import { describeOperation, qubitName } from '../circuit/describe'
 import { type DragData, type DropData, useDragState } from './drag-state'
 import { useView } from '../../state/view'
-import type { RunSummary } from '../../worker/protocol'
+import type { RunSummary, SubsetSummary } from '../../worker/protocol'
+import { EntanglementLinks } from './EntanglementLinks'
 import { FULL, type GlyphSize } from './glyph-style'
 import { type Geometry, geometry, LEFT, TOP, visibleColumns } from './geometry'
 import { OperationShape } from './glyphs'
@@ -145,7 +146,10 @@ function FarMark({ op, x, g }: { op: Operation; x: number; g: Geometry }) {
 export function CircuitEditor({
   result,
   stale = false,
+  subset = null,
 }: {
+  /** Correlations of the visible qubits at the step shown, for entanglement links. */
+  subset?: SubsetSummary | null
   /** The latest run, for the state drawn inside the circuit; may belong to an older circuit. */
   result?: RunSummary | undefined
   stale?: boolean
@@ -317,6 +321,7 @@ export function CircuitEditor({
             stale={stale}
           />
         )}
+        {run && subset && <EntanglementLinks geometry={g} step={step} subset={subset} />}
         {selected && (
           <rect
             x={g.columnX(cursor.column) - g.gateWidth / 2 + 3}

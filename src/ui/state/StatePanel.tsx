@@ -4,6 +4,8 @@ import { captionFor } from '../../state/captions'
 import { currentStep, usePlayer } from '../../state/player'
 import { useMessages, useSettings } from '../../state/settings'
 import type { SimulationStatus } from '../../state/use-simulation'
+import type { SubsetState } from '../../state/use-subset'
+import { useView, visibleQubitList } from '../../state/view'
 import { hasMeasurements, useWorkspace } from '../../state/workspace'
 import type { RunSummary } from '../../worker/protocol'
 import { qubitName } from '../circuit/describe'
@@ -11,6 +13,7 @@ import { captionText } from './caption-text'
 import { BlochPanel } from '../bloch/BlochPanel'
 import { MathPanel } from '../math/MathPanel'
 import { AmplitudeView } from './AmplitudeView'
+import { EntanglementList, MarginalView } from './SubsetView'
 import { Player } from './Player'
 
 function Measurements({ result, step }: { result: RunSummary; step: number }) {
@@ -45,7 +48,16 @@ function Measurements({ result, step }: { result: RunSummary; step: number }) {
  * histogram and the measurements so far. While a new run is computed the previous result stays,
  * dimmed.
  */
-export function StatePanel({ circuit, status }: { circuit: Circuit; status: SimulationStatus }) {
+export function StatePanel({
+  circuit,
+  status,
+  subset,
+}: {
+  circuit: Circuit
+  status: SimulationStatus
+  /** Marginals and correlations of the visible qubits at the step shown. */
+  subset?: SubsetState
+}) {
   const t = useMessages()
   const language = useSettings((s) => s.language)
   const captions = useSettings((s) => s.captions)
@@ -54,6 +66,12 @@ export function StatePanel({ circuit, status }: { circuit: Circuit; status: Simu
   const total = (result?.columns.length ?? circuit.columns.length + 1) || 1
   const step = usePlayer((s) => currentStep(s, total))
   const summary = result?.columns[step]
+  const visibleRange = useView((s) => s.visibleQubits)
+  const numQubits = result?.numQubits ?? circuit.numQubits
+  const visible = visibleQubitList(visibleRange, numQubits)
+  const partial = visible.length < numQubits
+  const amplitudes = summary && !partial ? amplitudeData(summary.outcomes, numQubits) : null
+  const currentSubset = subset?.subset ?? null
   // A stale result may belong to an older circuit; only caption it when it matches.
   const caption =
     result && result.columns.length === circuit.columns.length + 1
@@ -84,20 +102,42 @@ export function StatePanel({ circuit, status }: { circuit: Circuit; status: Simu
           <h3 className="mb-2 text-sm text-ink-muted">
             {step === 0 ? t.state.initialState : t.state.afterStep(step)}
           </h3>
-          <AmplitudeView data={amplitudeData(summary.outcomes, result.numQubits)} />
+          {partial && (
+            <div className="mb-3 rounded-md border border-line bg-panel px-3 py-2">
+              <p className="text-sm font-medium">
+                {t.subset.showing(
+                  `${qubitName(visible[0] ?? 0)}–${qubitName(visible.at(-1) ?? 0)}`,
+                  numQubits,
+                )}
+              </p>
+              <p className="text-xs text-ink-muted">{t.subset.hint}</p>
+            </div>
+          )}
+          {amplitudes && <AmplitudeView data={amplitudes} />}
+          {partial && currentSubset && (
+            <div className={subset?.loading ? 'opacity-60' : undefined}>
+              <MarginalView subset={currentSubset} />
+            </div>
+          )}
           <div className="mt-4">
-            <BlochPanel
-              bloch={summary.bloch}
-              qubits={Array.from({ length: result.numQubits }, (_, q) => q)}
-            />
+            <BlochPanel bloch={summary.bloch} qubits={visible} />
           </div>
+          {currentSubset && (
+            <div className="mt-4">
+              <EntanglementList
+                subset={currentSubset}
+                bloch={summary.bloch}
+                loading={subset?.loading ?? false}
+              />
+            </div>
+          )}
         </div>
       )}
       {result && summary && (
         <MathPanel
           operations={step > 0 ? (circuit.columns[step - 1] ?? []) : []}
           step={step}
-          amplitudes={amplitudeData(summary.outcomes, result.numQubits)}
+          amplitudes={amplitudes}
           bloch={summary.bloch}
           qubitP1={summary.qubitP1}
         />

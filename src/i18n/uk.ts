@@ -277,6 +277,24 @@ export const uk: Messages = {
     level: (level: string, percent: number) => `Масштаб ${percent} %, вигляд: ${level}`,
     levels: { far: 'огляд', middle: 'гейти', close: 'зблизька' },
   },
+  subset: {
+    showing: (range: string, total: number) => `Видимі кубіти: ${range} з ${total}`,
+    hint: 'На екрані лише частина регістру. Кубіти, заплутані з рештою, не мають власних амплітуд, тож тут показано те, що для них фізично має сенс: спільні ймовірності, вектори Блоха та кореляції.',
+    marginals: 'Спільні ймовірності видимих кубітів',
+    tooMany:
+      'Забагато видимих кубітів, щоб перелічити спільні ймовірності; наблизьте або прокрутіть.',
+    entanglement: 'Заплутаність і кореляція',
+    entanglementHint:
+      'Взаємна інформація між кубітами: 2 біти для пари Белла, 1 біт для класичної кореляції.',
+    pair: (a: string, b: string, bits: string, value: number) =>
+      `${a} ↔ ${b}: ${bits} ${
+        Number.isInteger(value)
+          ? plural('uk', value, { one: 'біт', few: 'біти', many: 'бітів', other: 'біта' })
+          : 'біта'
+      }`,
+    none: 'Видимі кубіти не корельовані.',
+    outside: (qubit: string) => `${qubit} заплутаний з кубітами поза екраном.`,
+  },
   units: {
     qubits,
   },

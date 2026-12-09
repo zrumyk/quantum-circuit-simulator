@@ -1,10 +1,13 @@
-import { type ReactNode, useId, useState } from 'react'
+import { type ReactNode, useId, useMemo, useState } from 'react'
 import { Group, Panel, Separator, usePanelRef } from 'react-resizable-panels'
 import { useMessages } from '../../state/settings'
 import { useEditor } from '../../state/editor'
 import { useDebounced } from '../../state/use-debounced'
 import { type SimulationStatus, useSimulation } from '../../state/use-simulation'
 import { useWorkspace } from '../../state/workspace'
+import { currentStep, usePlayer } from '../../state/player'
+import { useSubset } from '../../state/use-subset'
+import { useView, visibleQubitList } from '../../state/view'
 import { CircuitPanel } from '../editor/CircuitPanel'
 import { EditorDnd } from '../editor/EditorDnd'
 import { GatePalette } from '../editor/GatePalette'
@@ -58,6 +61,22 @@ export function AppShell() {
     edited !== circuit && simulated.status === 'done'
       ? { status: 'running', previous: simulated.result }
       : simulated
+
+  // Marginals and correlations of the qubits on screen, at the step shown.
+  const result =
+    status.status === 'done'
+      ? status.result
+      : status.status === 'running'
+        ? status.previous
+        : undefined
+  const total = result?.columns.length ?? 1
+  const step = usePlayer((s) => currentStep(s, total))
+  const visibleRange = useView((s) => s.visibleQubits)
+  const visible = useMemo(
+    () => visibleQubitList(visibleRange, circuit.numQubits),
+    [visibleRange, circuit.numQubits],
+  )
+  const subset = useSubset(circuit, seed, result, step, visible)
 
   const sideRef = usePanelRef()
   const [sideCollapsed, setSideCollapsed] = useState(false)
@@ -128,13 +147,13 @@ export function AppShell() {
           <Group orientation="vertical">
             <Panel id="circuit" defaultSize="45%" minSize="20%">
               <Section title={t.panels.circuit} fill>
-                <CircuitPanel status={status} />
+                <CircuitPanel status={status} subset={subset.subset} />
               </Section>
             </Panel>
             <Separator className={`h-1 ${separatorBase}`} />
             <Panel id="state" minSize="20%">
               <Section title={t.panels.state}>
-                <StatePanel circuit={circuit} status={status} />
+                <StatePanel circuit={circuit} status={status} subset={subset} />
               </Section>
             </Panel>
           </Group>

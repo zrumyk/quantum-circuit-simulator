@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { useEditor } from '../../state/editor'
 import type { SimulationStatus } from '../../state/use-simulation'
+import type { SubsetSummary } from '../../worker/protocol'
 import { clampZoom, useView } from '../../state/view'
 import { CircuitEditor } from './CircuitEditor'
 import { EditorToolbar } from './EditorToolbar'
@@ -27,6 +28,13 @@ function useCanvasViewport() {
   const measure = useCallback(() => {
     const element = viewport.current
     if (!element) return
+    if (element.clientHeight === 0 || element.clientWidth === 0) {
+      // Not laid out (hidden, or a test without layout): treat everything as visible.
+      useView
+        .getState()
+        .setVisible({ first: 0, last: numQubits - 1 }, { first: 0, last: columns - 1 })
+      return
+    }
     const g = geometry(useView.getState().zoom)
     const qubits = visibleRange(
       element.scrollTop,
@@ -102,7 +110,13 @@ function useCanvasViewport() {
 }
 
 /** The circuit section: tools, the selected gate, the zoomable circuit and the shortcuts. */
-export function CircuitPanel({ status }: { status?: SimulationStatus }) {
+export function CircuitPanel({
+  status,
+  subset,
+}: {
+  status?: SimulationStatus
+  subset?: SubsetSummary | null
+}) {
   const { viewport, fit } = useCanvasViewport()
   const result =
     status?.status === 'done'
@@ -123,7 +137,11 @@ export function CircuitPanel({ status }: { status?: SimulationStatus }) {
         className="min-h-44 flex-1 overflow-auto pb-2"
         data-testid="circuit-viewport"
       >
-        <CircuitEditor result={result} stale={status?.status === 'running'} />
+        <CircuitEditor
+          result={result}
+          stale={status?.status === 'running'}
+          subset={subset ?? null}
+        />
       </div>
       <KeyboardHelp />
     </div>
