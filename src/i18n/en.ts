@@ -215,6 +215,44 @@ export const en = {
     probabilities: 'the probabilities change',
     unchanged: 'the state does not change',
   },
+  amplitudes: {
+    title: 'Amplitudes',
+    view: 'Show amplitudes as',
+    circles: 'Circles',
+    bars: 'Bars',
+    circlesHint: 'Filled area: probability. Arrow and colour: phase.',
+    barsHint: 'Height: probability. Colour: phase.',
+    state: 'State',
+    amplitude: 'Amplitude',
+    phase: 'Phase',
+    legend: 'Phase colours, from 0 to 2π',
+    more: (count: number) =>
+      plural('en', count, {
+        one: '# more state with a smaller amplitude',
+        other: '# more states with smaller amplitudes',
+      }),
+    truncated: 'This large register lists only its largest amplitudes.',
+  },
+  math: {
+    title: 'Math',
+    operations: 'Operations in this step',
+    initial: 'The initial state: no operations yet.',
+    empty: 'This step has no operations.',
+    matrix: (operation: string) => `Matrix of ${operation}`,
+    controlled: (controls: string) => `Acts only on the part of the state where ${controls} = 1.`,
+    swap: 'In the basis |00⟩, |01⟩, |10⟩, |11⟩ of the two qubits.',
+    measure: (qubit: string) =>
+      `Projective measurement of ${qubit}: P(0) = ⟨ψ|Π₀|ψ⟩ with Π₀ = |0⟩⟨0|, then the state is renormalised.`,
+    state: 'State',
+    ket: (terms: string) => `|ψ⟩ = ${terms}`,
+    moreTerms: (count: number) =>
+      plural('en', count, { one: '+ # more term', other: '+ # more terms' }),
+    qubits: 'Per qubit',
+    qubit: 'Qubit',
+    length: '|r|',
+    lengthHint:
+      'Bloch vector (x, y, z). A length |r| below 1 means the qubit is entangled with others: it has no state of its own.',
+  },
   units: {
     qubits: (count: number) => plural('en', count, { one: '# qubit', other: '# qubits' }),
   },

@@ -54,10 +54,21 @@ function sameOutcomes(a: ColumnSummary, b: ColumnSummary): boolean {
   )
 }
 
-function sameBloch(a: ColumnSummary, b: ColumnSummary, qubits: readonly number[]): boolean {
-  return qubits.every((q) =>
-    [0, 1, 2].every((k) => Math.abs((a.bloch[3 * q + k] ?? 0) - (b.bloch[3 * q + k] ?? 0)) < EPS),
-  )
+/**
+ * True when two states with the same outcomes are equal up to a global phase: |⟨a|b⟩| = 1.
+ * Only valid after `sameOutcomes`, which guarantees the same complete list of basis states.
+ */
+function sameUpToGlobalPhase(a: ColumnSummary, b: ColumnSummary): boolean {
+  const x = a.outcomes.amplitudes
+  const y = b.outcomes.amplitudes
+  let re = 0
+  let im = 0
+  for (let k = 0; k < x.length; k += 2) {
+    // conj(a)·b
+    re += (x[k] ?? 0) * (y[k] ?? 0) + (x[k + 1] ?? 0) * (y[k + 1] ?? 0)
+    im += (x[k] ?? 0) * (y[k + 1] ?? 0) - (x[k + 1] ?? 0) * (y[k] ?? 0)
+  }
+  return Math.hypot(re, im) > 1 - EPS
 }
 
 /** The most notable change between two states on the qubits a column touches. */
@@ -89,7 +100,7 @@ export function stepEffect(
   }
 
   if (sameOutcomes(before, after)) {
-    return sameBloch(before, after, qubits) ? { type: 'unchanged' } : { type: 'phase' }
+    return sameUpToGlobalPhase(before, after) ? { type: 'unchanged' } : { type: 'phase' }
   }
   return { type: 'probabilities' }
 }
