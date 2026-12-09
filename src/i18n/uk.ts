@@ -295,6 +295,11 @@ export const uk: Messages = {
     none: 'Видимі кубіти не корельовані.',
     outside: (qubit: string) => `${qubit} заплутаний з кубітами поза екраном.`,
   },
+  measureStage: {
+    probabilities: 'Вимірювання: ось імовірності',
+    outcome: 'Випадковий результат вибрано',
+    collapse: 'Стан колапсує до результату',
+  },
   units: {
     qubits,
   },

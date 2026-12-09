@@ -286,6 +286,11 @@ export const en = {
     none: 'The visible qubits are not correlated.',
     outside: (qubit: string) => `${qubit} is entangled with qubits outside the view.`,
   },
+  measureStage: {
+    probabilities: 'Measuring: these are the odds',
+    outcome: 'Random outcome drawn',
+    collapse: 'The state collapses onto the outcome',
+  },
   units: {
     qubits: (count: number) => plural('en', count, { one: '# qubit', other: '# qubits' }),
   },
