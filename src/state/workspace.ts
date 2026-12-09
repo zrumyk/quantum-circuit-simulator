@@ -2,10 +2,7 @@ import { create } from 'zustand'
 import type { Circuit } from '../core/circuit'
 import { randomSeed } from '../core/random'
 
-/**
- * Built-in example circuits. Until the editor exists (M2) they are what the app simulates; later
- * they become starting points.
- */
+/** Built-in example circuits: starting points loaded into the editor. */
 export const DEMO_IDS = ['superposition', 'interference', 'bell', 'ghz', 'measuredBell'] as const
 export type DemoId = (typeof DEMO_IDS)[number]
 
@@ -50,17 +47,13 @@ export function hasMeasurements(circuit: Circuit): boolean {
 }
 
 interface WorkspaceStore {
-  readonly demo: DemoId
   /** Seed for measurement randomness; a new one gives new random outcomes. */
   readonly seed: number
-  selectDemo(demo: DemoId): void
   measureAgain(): void
 }
 
-/** What is currently on the canvas. Not persisted: every visit starts from the first example. */
+/** Run settings shared by the views. Not persisted. */
 export const useWorkspace = create<WorkspaceStore>()((set) => ({
-  demo: 'bell',
   seed: randomSeed(),
-  selectDemo: (demo) => set({ demo }),
   measureAgain: () => set({ seed: randomSeed() }),
 }))

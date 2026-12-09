@@ -1,9 +1,12 @@
 import { type ReactNode, useId, useState } from 'react'
 import { Group, Panel, Separator, usePanelRef } from 'react-resizable-panels'
 import { useMessages } from '../../state/settings'
+import { useEditor } from '../../state/editor'
 import { useSimulation } from '../../state/use-simulation'
-import { DEMOS, useWorkspace } from '../../state/workspace'
-import { CircuitView } from '../circuit/CircuitView'
+import { useWorkspace } from '../../state/workspace'
+import { CircuitEditor } from '../editor/CircuitEditor'
+import { EditorDnd } from '../editor/EditorDnd'
+import { GatePalette } from '../editor/GatePalette'
 import { ExampleList } from '../examples/ExampleList'
 import { StatePanel } from '../state/StatePanel'
 
@@ -26,92 +29,97 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /**
- * Main layout: examples (later the gate palette) on the left, the circuit on top and the state
+ * Main layout: the gate palette and examples on the left, the circuit editor on top and the state
  * below. Panels are resizable with the mouse or the keyboard (focus a separator, use arrow keys);
  * the left panel collapses.
  */
 export function AppShell() {
   const t = useMessages()
-  const demo = useWorkspace((s) => s.demo)
+  const circuit = useEditor((s) => s.circuit)
   const seed = useWorkspace((s) => s.seed)
-  const circuit = DEMOS[demo]
   const status = useSimulation(circuit, seed)
 
-  const examplesRef = usePanelRef()
-  const [examplesCollapsed, setExamplesCollapsed] = useState(false)
-  const examplesId = useId()
+  const sideRef = usePanelRef()
+  const [sideCollapsed, setSideCollapsed] = useState(false)
+  const sideId = useId()
 
-  const toggleExamples = () => {
-    const panel = examplesRef.current
+  const toggleSide = () => {
+    const panel = sideRef.current
     if (!panel) return
     if (panel.isCollapsed()) panel.expand()
     else panel.collapse()
   }
 
   return (
-    <Group orientation="horizontal" className="min-h-0 flex-1">
-      <Panel
-        id="examples"
-        panelRef={examplesRef}
-        defaultSize="24%"
-        minSize="200px"
-        collapsible
-        collapsedSize="44px"
-        onResize={() => setExamplesCollapsed(examplesRef.current?.isCollapsed() ?? false)}
-      >
-        <div className="flex h-full flex-col bg-panel">
-          <div className="flex items-center justify-between border-b border-line px-2 py-1.5">
-            {!examplesCollapsed && (
-              <h2 className="px-2 text-sm font-semibold text-ink-muted">{t.panels.examples}</h2>
-            )}
-            <button
-              type="button"
-              onClick={toggleExamples}
-              aria-expanded={!examplesCollapsed}
-              aria-controls={examplesId}
-              aria-label={
-                examplesCollapsed
-                  ? t.panels.expand(t.panels.examples)
-                  : t.panels.collapse(t.panels.examples)
-              }
-              title={
-                examplesCollapsed
-                  ? t.panels.expand(t.panels.examples)
-                  : t.panels.collapse(t.panels.examples)
-              }
-              className="rounded p-1 text-ink-muted hover:bg-line focus-visible:outline-2 focus-visible:outline-accent"
-            >
-              <svg viewBox="0 0 16 16" width={16} height={16} aria-hidden="true">
-                <path
-                  d={examplesCollapsed ? 'M6 3l5 5-5 5' : 'M10 3L5 8l5 5'}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.8}
-                />
-              </svg>
-            </button>
+    <EditorDnd>
+      <Group orientation="horizontal" className="min-h-0 flex-1">
+        <Panel
+          id="side"
+          panelRef={sideRef}
+          defaultSize="24%"
+          minSize="200px"
+          collapsible
+          collapsedSize="44px"
+          onResize={() => setSideCollapsed(sideRef.current?.isCollapsed() ?? false)}
+        >
+          <div className="flex h-full flex-col bg-panel">
+            <div className="flex items-center justify-between border-b border-line px-2 py-1.5">
+              {!sideCollapsed && (
+                <h2 className="px-2 text-sm font-semibold text-ink-muted">{t.panels.gates}</h2>
+              )}
+              <button
+                type="button"
+                onClick={toggleSide}
+                aria-expanded={!sideCollapsed}
+                aria-controls={sideId}
+                aria-label={
+                  sideCollapsed
+                    ? t.panels.expand(t.panels.gates)
+                    : t.panels.collapse(t.panels.gates)
+                }
+                title={
+                  sideCollapsed
+                    ? t.panels.expand(t.panels.gates)
+                    : t.panels.collapse(t.panels.gates)
+                }
+                className="rounded p-1 text-ink-muted hover:bg-line focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                <svg viewBox="0 0 16 16" width={16} height={16} aria-hidden="true">
+                  <path
+                    d={sideCollapsed ? 'M6 3l5 5-5 5' : 'M10 3L5 8l5 5'}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={1.8}
+                  />
+                </svg>
+              </button>
+            </div>
+            <div id={sideId} hidden={sideCollapsed} className="flex-1 overflow-auto p-3">
+              <GatePalette />
+              <h2 className="mt-5 mb-1 text-sm font-semibold text-ink-muted">
+                {t.panels.examples}
+              </h2>
+              <ExampleList />
+            </div>
           </div>
-          <div id={examplesId} hidden={examplesCollapsed} className="flex-1 overflow-auto p-2">
-            <ExampleList />
-          </div>
-        </div>
-      </Panel>
-      <Separator className={`w-1 ${separatorBase}`} />
-      <Panel id="main" minSize="40%">
-        <Group orientation="vertical">
-          <Panel id="circuit" defaultSize="45%" minSize="20%">
-            <Section title={t.panels.circuit}>
-              <CircuitView circuit={circuit} />
-            </Section>
-          </Panel>
-          <Separator className={`h-1 ${separatorBase}`} />
-          <Panel id="state" minSize="20%">
-            <Section title={t.panels.state}>
-              <StatePanel circuit={circuit} status={status} />
-            </Section>
-          </Panel>
-        </Group>
-      </Panel>
-    </Group>
+        </Panel>
+        <Separator className={`w-1 ${separatorBase}`} />
+        <Panel id="main" minSize="40%">
+          <Group orientation="vertical">
+            <Panel id="circuit" defaultSize="45%" minSize="20%">
+              <Section title={t.panels.circuit}>
+                <CircuitEditor />
+              </Section>
+            </Panel>
+            <Separator className={`h-1 ${separatorBase}`} />
+            <Panel id="state" minSize="20%">
+              <Section title={t.panels.state}>
+                <StatePanel circuit={circuit} status={status} />
+              </Section>
+            </Panel>
+          </Group>
+        </Panel>
+      </Group>
+    </EditorDnd>
   )
 }
