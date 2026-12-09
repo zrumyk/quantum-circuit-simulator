@@ -123,24 +123,50 @@ as transferable `ArrayBuffer`s rather than copied.
 
 ## UI
 
-- Layout: gate palette on the left, the circuit on top, the state panel with the player below;
-  panels can be resized (mouse or arrow keys on a separator) and the left panel collapses
-  (`react-resizable-panels`). Until the editor lands, the left panel lists example circuits and the
-  circuit view is a read-only SVG drawing with a step list for screen readers.
-- The state updates live on every edit (debounced; superseded worker runs are cancelled).
-- React 19 function components, Tailwind CSS v4 with design tokens defined in `src/index.css`.
+- Layout: gate palette and examples on the left, the circuit on top, the state panel with the
+  player below; panels can be resized (mouse or arrow keys on a separator) and the left panel
+  collapses (`react-resizable-panels`).
+- React 19 function components, Tailwind CSS v4 with design tokens defined in `src/index.css`
+  (including one colour per gate family).
 - Light and dark themes via `color-scheme` and `light-dark()` tokens, overridable with a class on
   `<html>`.
-- Every drag-and-drop action has a keyboard alternative.
-
-- **Settings and i18n.** User preferences (theme, language) live in a small Zustand store
+- **Settings and i18n.** User preferences (theme, language, captions) live in a small Zustand store
   persisted to `localStorage`; stored values are validated on load. An inline script in
   `index.html` applies the saved theme before the first paint. Translations are typed TypeScript
   dictionaries in `src/i18n/` (English defines the shape, so a missing Ukrainian key is a compile
   error) with plurals from `Intl.PluralRules`. The first-visit language follows the browser.
 
-Libraries still to be chosen when their milestone starts: a drag-and-drop toolkit (e.g. dnd-kit),
-React Three Fiber for Bloch spheres and CodeMirror 6 for the code editor.
+## Circuit editor
+
+- **Document and history.** `src/state/editor.ts` holds the circuit, a 200-step undo/redo history
+  of whole circuits (they are small immutable objects) and the keyboard cursor. The circuit is
+  saved to `localStorage` in the public JSON format and validated like an untrusted file on load.
+- **Edits are pure functions** in `src/state/circuit-edit.ts`: each takes a circuit and returns a
+  new one, or `null` when the edit is impossible. Editor rules on top of the core model:
+  operations in one column never overlap vertically (a control's connector never crosses another
+  gate); a gate placed where its column has no room gets a new column there; empty columns at the
+  end are trimmed. Random-edit tests check that every result stays valid.
+- **Palette and drops.** `src/state/palette.ts` defines the palette items as template operations
+  and `applyDrop`, the single function behind every drag: insert from the palette, move a whole
+  operation, move a control dot or swap end within its column, or remove when dropped off the
+  circuit. A separate "•" control item makes any gate controlled. Drag and drop uses
+  `@dnd-kit/core`; while dragging, the drawing shows the circuit the drop would produce.
+- **Rendering and accessibility.** The circuit is an SVG drawing with a `<table role="grid">` of
+  cells on top. Each cell has a label such as "q1, step 2: X on q1, controlled by q0", is a drop
+  target, and can be dragged when it holds part of an operation. Keyboard editing
+  (`src/state/keyboard.ts`, a pure key → command mapping) covers everything dragging does:
+  insert by shortcut or by clicking a palette gate, move with Alt+arrows, delete, insert or delete
+  steps, edit angles. Edits are announced in a live region.
+- **Live update.** Edits are debounced (120 ms) before a worker run; a newer run supersedes the
+  previous one, and the state panel keeps the previous result, dimmed, until the new one arrives.
+- **Player and captions.** `src/state/player.ts` tracks the shown step (it follows the last step
+  while editing), playback and speed. `src/state/captions.ts` derives each step's caption from the
+  operations in its column and the change between the summaries before and after it: measurement,
+  entanglement appearing or disappearing (a Bloch vector shorter than 1), superposition, definite
+  values, a phase-only change, or no change.
+
+Libraries still to be chosen when their milestone starts: React Three Fiber for Bloch spheres and
+CodeMirror 6 for the code editor.
 
 ## Delivery
 
