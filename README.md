@@ -8,11 +8,13 @@ step.
 
 **Live demo:** https://zrumyk.github.io/quantum-circuit-simulator/
 
-> **Status:** v0.2.0. Build circuits with the editor (drag and drop or keyboard), watch the state
-> update live, and play through the steps with a one-line caption for each. Visual zoom, Bloch
-> spheres and animated transitions come next. See the [roadmap](docs/ROADMAP.md).
+> **Status:** v0.3.0. Build circuits with the editor, zoom the circuit from a 20-qubit overview
+> down to Bloch spheres between the gates, and play through the steps as animations along each
+> gate's real path. The algorithm library comes next. See the [roadmap](docs/ROADMAP.md).
 
-## Features (planned)
+## Features
+
+Features marked _(planned)_ are on the [roadmap](docs/ROADMAP.md); the rest work today.
 
 - **Zoom like a map:** from far away, the whole circuit and how the state evolves across it,
   even at 20 qubits. Up close, the state appears inside the circuit: Bloch spheres between gates,
@@ -20,19 +22,20 @@ step.
 - **Animated execution:** every gate animates along its real path, so the in-between frames are
   genuine quantum states. The state updates live as you edit, and a player lets you play, pause,
   step and scrub through time. A one-line caption explains each step.
-- **State views:** amplitudes as circles (fill = probability, arrow = phase) or as bars, Bloch
-  spheres, entanglement links, measurement results from repeated runs.
+- **State views:** amplitudes as circles (fill = probability, arrow = phase) or as bars with a
+  phase colour wheel, 3D Bloch spheres, entanglement links, and outcome counts from repeated runs
+  (shots) with a seed you can set.
 - **Physically honest:** zoom in on a few qubits that are entangled with the rest, and you see what
   physics allows (their probabilities, shortened Bloch vectors, who they are entangled with), not
   amplitudes they do not have.
 - **Circuit editor:** drag-and-drop gates, multi-qubit and parameterised gates, undo/redo, full
   keyboard support.
-- **Algorithm library:** Bell and GHZ states, teleportation, superdense coding, Deutsch–Jozsa,
+- **Algorithm library** _(planned)_**:** Bell and GHZ states, teleportation, superdense coding, Deutsch–Jozsa,
   Bernstein–Vazirani, Grover's search, the quantum Fourier transform, phase estimation and Shor's
   algorithm for small numbers, each with visual cues for what makes it work.
 - **Math on demand:** intuitive pictures by default; gate matrices, kets and numbers one click
   away.
-- **Code view:** a text editor synchronised with the visual editor, OpenQASM import and export.
+- **Code view** _(planned)_**:** a text editor synchronised with the visual editor, OpenQASM import and export.
 - **Interface in English and Ukrainian,** light and dark themes.
 
 Not a course: there are no lessons. It works well as a companion when studying quantum computing.
@@ -47,8 +50,8 @@ the interface. Details are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Tech stack
 
-React 19 · TypeScript 7 · Vite 8 · Tailwind CSS 4 · Vitest · oxlint · Prettier · GitHub Actions ·
-GitHub Pages
+React 19 · TypeScript 7 · Vite 8 · Tailwind CSS 4 · Zustand · dnd-kit · three.js with React Three
+Fiber · Vitest · oxlint · Prettier · GitHub Actions · GitHub Pages
 
 ## Getting started
 
