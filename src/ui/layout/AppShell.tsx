@@ -17,7 +17,16 @@ const LIVE_UPDATE_DELAY_MS = 120
 const separatorBase =
   'bg-line transition-colors hover:bg-accent data-[separator=active]:bg-accent focus-visible:bg-accent focus-visible:outline-none'
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({
+  title,
+  children,
+  fill = false,
+}: {
+  title: string
+  children: ReactNode
+  /** The content fills the section and scrolls by itself. */
+  fill?: boolean
+}) {
   const id = useId()
   return (
     <section aria-labelledby={id} className="flex h-full flex-col overflow-auto bg-surface">
@@ -27,7 +36,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       >
         {title}
       </h2>
-      <div className="flex-1 p-4">{children}</div>
+      <div className={fill ? 'min-h-0 flex-1 p-4' : 'flex-1 p-4'}>{children}</div>
     </section>
   )
 }
@@ -118,8 +127,8 @@ export function AppShell() {
         <Panel id="main" minSize="40%">
           <Group orientation="vertical">
             <Panel id="circuit" defaultSize="45%" minSize="20%">
-              <Section title={t.panels.circuit}>
-                <CircuitPanel />
+              <Section title={t.panels.circuit} fill>
+                <CircuitPanel status={status} />
               </Section>
             </Panel>
             <Separator className={`h-1 ${separatorBase}`} />

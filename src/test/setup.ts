@@ -14,3 +14,9 @@ if (!('ResizeObserver' in globalThis)) {
   }
   Object.defineProperty(globalThis, 'ResizeObserver', { value: ResizeObserverStub, writable: true })
 }
+
+// jsdom has no 2D canvas; views that draw on one check for a missing context.
+Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+  value: () => null,
+  writable: true,
+})

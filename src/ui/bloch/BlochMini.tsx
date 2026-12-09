@@ -11,12 +11,17 @@ export function BlochMini({
   z,
   size = 40,
   className,
+  left,
+  top,
 }: {
   x: number
   y: number
   z: number
   size?: number
   className?: string
+  /** Position when nested inside another SVG drawing. */
+  left?: number
+  top?: number
 }) {
   const r = size / 2 - 2
   const c = size / 2
@@ -31,6 +36,8 @@ export function BlochMini({
       height={size}
       aria-hidden="true"
       className={className}
+      {...(left === undefined ? {} : { x: left })}
+      {...(top === undefined ? {} : { y: top })}
     >
       <circle cx={c} cy={c} r={r} className="fill-panel stroke-line" strokeWidth={1.25} />
       <ellipse

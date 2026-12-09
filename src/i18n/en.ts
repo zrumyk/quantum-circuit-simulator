@@ -178,6 +178,7 @@ export const en = {
         ['Alt + arrow keys', 'move the gate'],
         ['Insert / Shift + Delete', 'insert or delete a step'],
         ['Ctrl + Z / Ctrl + Y', 'undo / redo'],
+        ['+ / − / 0', 'zoom in / out / fit (or Ctrl + wheel, pinch)'],
       ],
     },
     instructions:
@@ -261,6 +262,15 @@ export const en = {
     turn: 'Drag or use the arrow keys to turn the sphere.',
     shortHint:
       'A shorter arrow means the qubit is entangled with others; at the centre it has no direction of its own.',
+  },
+  zoom: {
+    label: 'Zoom',
+    in: 'Zoom in',
+    out: 'Zoom out',
+    fit: 'Fit',
+    reset: 'Back to 100 %',
+    level: (level: string, percent: number) => `Zoom ${percent} %, ${level} view`,
+    levels: { far: 'overview', middle: 'gates', close: 'close-up' },
   },
   units: {
     qubits: (count: number) => plural('en', count, { one: '# qubit', other: '# qubits' }),
