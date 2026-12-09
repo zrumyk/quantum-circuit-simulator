@@ -1,7 +1,20 @@
 import type { Circuit } from '../core/circuit'
 import type { StateVector } from '../core/state-vector'
 import { createEngine } from './engine'
-import type { RunSummary, WorkerRequest, WorkerResponse } from './protocol'
+import type {
+  RunSummary,
+  ShotsResult,
+  SubsetSummary,
+  TransitionFrames,
+  WorkerRequest,
+  WorkerResponse,
+} from './protocol'
+
+/** A request in flight: its id (for `cancel`) and the eventual result. */
+export interface Job<T> {
+  readonly id: number
+  readonly promise: Promise<T>
+}
 
 /** The part of the Worker interface the client needs; a fake can stand in for tests. */
 export interface WorkerPort {
@@ -111,6 +124,38 @@ export class SimulationClient {
       'pairwise',
     )
     return (await promise).matrix
+  }
+
+  /** Samples the real path through `column` (see `FramesRequest`). */
+  frames(circuit: Circuit, seed: number, column: number, count: number): Job<TransitionFrames> {
+    const { id, promise } = this.request(
+      (requestId) => ({ type: 'frames', id: requestId, circuit, seed, column, count }),
+      'frames',
+    )
+    return { id, promise: promise.then((response) => response.frames) }
+  }
+
+  /** Marginals and pairwise correlations of `qubits` after `column`. */
+  subset(
+    circuit: Circuit,
+    seed: number,
+    column: number,
+    qubits: readonly number[],
+  ): Job<SubsetSummary> {
+    const { id, promise } = this.request(
+      (requestId) => ({ type: 'subset', id: requestId, circuit, seed, column, qubits }),
+      'subset',
+    )
+    return { id, promise: promise.then((response) => response.subset) }
+  }
+
+  /** Runs the circuit `shots` times and counts the outcomes. */
+  shots(circuit: Circuit, seed: number, shots: number): Job<ShotsResult> {
+    const { id, promise } = this.request(
+      (requestId) => ({ type: 'shots', id: requestId, circuit, seed, shots }),
+      'shots',
+    )
+    return { id, promise: promise.then((response) => response.shots) }
   }
 
   /** Rejects request `id` now and asks the worker to stop it. */

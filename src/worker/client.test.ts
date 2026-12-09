@@ -58,6 +58,21 @@ describe('SimulationClient', () => {
     expect(matrix[1]).toBeCloseTo(2, 10)
   })
 
+  it('fetches transition frames, subset summaries and shot counts', async () => {
+    const client = setup()
+    const frames = await client.frames(bell, 1, 0, 2).promise
+    expect(frames.count).toBe(2)
+    const subset = await client.subset(bell, 1, 1, [0, 1]).promise
+    expect(Array.from(subset.marginals)).toEqual([
+      expect.closeTo(0.5, 12),
+      0,
+      0,
+      expect.closeTo(0.5, 12),
+    ])
+    const shots = await client.shots(bell, 1, 100).promise
+    expect(Array.from(shots.counts).reduce((a, b) => a + b, 0)).toBe(100)
+  })
+
   it('rejects with the worker error message', async () => {
     const bad: Circuit = { numQubits: 1, columns: [[{ kind: 'gate', gate: 'RX', target: 0 }]] }
     await expect(setup().run(bad)).rejects.toThrow(/parameter/)
