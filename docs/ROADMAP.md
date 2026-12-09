@@ -18,24 +18,36 @@ Status: ✅ done · 🚧 in progress · ⏳ planned
   controlled versions of any single-qubit gate, CNOT, CZ, SWAP, Toffoli
 - Measurement in the computational basis, sampling with a seedable random generator
 - Circuit model with JSON serialisation
+- Fractional gate powers Uᵗ, so animations can pass through real intermediate states
+- Reduced states of any qubit subset: marginal probabilities, Bloch vectors, entanglement measures
 - Simulation in a Web Worker with a typed message protocol
 - Test suite checking unitarity, norm preservation and known textbook results
-- App shell: layout, light/dark theme switcher, English/Ukrainian language switcher
+- App shell: layout (gate palette, circuit on top, state panel below), light/dark theme
+  switcher, English/Ukrainian language switcher
 
 ## v0.2.0: Circuit editor ⏳
 
 - Qubit wires on a time grid, gate palette, drag and drop
 - Multi-qubit gates (controls and targets), gate parameters
 - Add and remove qubits, undo/redo, keyboard-only editing as an alternative to dragging
-- Step-by-step execution with a timeline scrubber
+- Live update: the state is recomputed on every edit
+- Player: play, pause, step forward and back, speed, timeline scrubber
+- One-line caption for each step
+- Basic probability view of the current state
 
-## v0.3.0: State visualizations ⏳
+## v0.3.0: Visual zoom and animated state ⏳
 
-- Probability histogram of measurement outcomes
-- Amplitude and phase view of the state vector
-- Per-qubit Bloch spheres (3D)
-- Entanglement indicator per qubit
+The heart of the product.
+
+- Zoom on the circuit "like a map": far (whole circuit, compact, works at 20 qubits), middle,
+  close (state inside the circuit with full animations); mouse, touch, buttons and keyboard
+- Amplitude view as circles (fill = probability, arrow = phase) or bars, with a toggle
+- Bloch spheres (3D up close), entanglement links between wires
+- Honest partial views: a few entangled qubits show marginals and Bloch vectors, with a hint why
+  they have no amplitudes of their own
+- Animated transitions along each gate's real path; measurement collapse animation
 - Repeated runs (shots) with an outcome histogram
+- Math on demand: gate matrices, the state as a ket, exact numbers
 
 ## v0.4.0: Algorithm library ⏳
 
@@ -43,7 +55,8 @@ Status: ✅ done · 🚧 in progress · ⏳ planned
   classically controlled gates)
 - Deutsch–Jozsa, Bernstein–Vazirani, Grover's search
 - Quantum Fourier transform, phase estimation, Shor's algorithm for N = 15
-- Each algorithm loads as an editable circuit with a step-by-step explanation in both languages
+- Each algorithm loads as an editable circuit with captions in both languages and visual cues
+  for what makes it work (e.g. Grover's inversion about the mean)
 
 ## v0.5.0: Code and OpenQASM ⏳
 
@@ -54,7 +67,7 @@ Status: ✅ done · 🚧 in progress · ⏳ planned
 
 - Performance tuned for circuits of about 20 qubits
 - Accessibility audit (WCAG 2.2 AA) and responsive layout
-- Onboarding tour and user guide
+- Short interface tour and user guide
 
 ## Ideas beyond 1.0
 
