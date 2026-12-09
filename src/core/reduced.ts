@@ -306,19 +306,25 @@ function entropyFromBloch(v: BlochVector): number {
 }
 
 /**
- * Mutual information of every pair, as a symmetric n×n matrix with zeros on the diagonal.
- * O(n²·2ⁿ): compute it on request (for example for the visible qubits), not on every frame.
+ * Mutual information of every pair of `qubits` (all qubits by default), as a symmetric k×k matrix
+ * indexed by position in `qubits`, with zeros on the diagonal.
+ * O(k²·2ⁿ): compute it on request (for example for the visible qubits), not on every frame.
  */
-export function pairwiseMutualInformation(state: StateVector): Float64Array {
-  const n = state.numQubits
-  const result = new Float64Array(n * n)
-  const single = blochVectors(state).map(entropyFromBloch)
-  for (let a = 0; a < n; a++) {
-    for (let b = a + 1; b < n; b++) {
-      const joint = vonNeumannEntropy(twoQubitDensityMatrix(state, a, b))
-      const value = Math.max(0, single[a] + single[b] - joint)
-      result[a * n + b] = value
-      result[b * n + a] = value
+export function pairwiseMutualInformation(
+  state: StateVector,
+  qubits: readonly number[] = Array.from({ length: state.numQubits }, (_, q) => q),
+): Float64Array {
+  checkSubset(state, qubits)
+  const k = qubits.length
+  const result = new Float64Array(k * k)
+  const bloch = blochVectors(state)
+  const single = qubits.map((q) => entropyFromBloch(bloch[q] as BlochVector))
+  for (let i = 0; i < k; i++) {
+    for (let j = i + 1; j < k; j++) {
+      const joint = vonNeumannEntropy(twoQubitDensityMatrix(state, qubits[i], qubits[j]))
+      const value = Math.max(0, single[i] + single[j] - joint)
+      result[i * k + j] = value
+      result[j * k + i] = value
     }
   }
   return result
