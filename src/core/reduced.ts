@@ -57,7 +57,8 @@ export function reducedDensityMatrix(state: StateVector, qubits: readonly number
   let keptMask = 0
   for (const q of qubits) keptMask |= 1 << q
 
-  for (let base = 0; base < dimension(state); base++) {
+  const size = dimension(state)
+  for (let base = 0; base < size; base++) {
     if ((base & keptMask) !== 0) continue
     for (let r = 0; r < d; r++) {
       const i = base | offsets[r]
@@ -82,7 +83,8 @@ export function marginalProbabilities(state: StateVector, qubits: readonly numbe
   checkSubset(state, qubits)
   const amps = state.amplitudes
   const result = new Float64Array(1 << qubits.length)
-  for (let i = 0; i < dimension(state); i++) {
+  const size = dimension(state)
+  for (let i = 0; i < size; i++) {
     const p = amps[2 * i] * amps[2 * i] + amps[2 * i + 1] * amps[2 * i + 1]
     if (p === 0) continue
     let local = 0
@@ -109,7 +111,8 @@ export function blochVectors(state: StateVector): BlochVector[] {
     let p1 = 0
     let cre = 0
     let cim = 0
-    for (let i = 0; i < dimension(state); i++) {
+    const size = dimension(state)
+    for (let i = 0; i < size; i++) {
       if ((i & bit) !== 0) continue
       const j = i | bit
       const ar = amps[2 * i]

@@ -71,7 +71,8 @@ export function amplitude(state: StateVector, index: number): Complex {
 
 export function toAmplitudes(state: StateVector): Complex[] {
   const result: Complex[] = []
-  for (let index = 0; index < dimension(state); index++) result.push(amplitude(state, index))
+  const size = dimension(state)
+  for (let index = 0; index < size; index++) result.push(amplitude(state, index))
   return result
 }
 

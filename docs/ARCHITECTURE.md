@@ -41,12 +41,38 @@ are reproducible.
 implementation that builds full matrices with Kronecker products, for small _n_. They also check
 gate unitarity, norm preservation, and known textbook states such as Bell, GHZ and QFT outputs.
 
+## Performance
+
+`npm run bench` measures the engine (`bench/simulator.bench.ts`). Mean times in milliseconds,
+measured on an AMD Ryzen 5 5600H with Node 24.
+
+| Operation                                    | 10 qubits | 15 qubits | 20 qubits |
+| -------------------------------------------- | --------: | --------: | --------: |
+| One gate (H)                                 |     0.003 |     0.095 |       3.2 |
+| One controlled gate (CNOT)                   |     0.002 |     0.066 |       2.0 |
+| One gate raised to t = 0.5 (animation frame) |     0.003 |     0.096 |       3.2 |
+| Bloch vectors of all qubits                  |     0.012 |      0.63 |        31 |
+| Column summary sent by the worker            |      0.23 |      0.90 |        35 |
+| 20-column circuit, 15 gates per qubit        |      0.64 |      18.6 |       895 |
+| Pairwise mutual information, all pairs       |       1.2 |      12.7 |       659 |
+
+Consequences for the interface:
+
+- Up to about 15 qubits a whole circuit is simulated within one frame, so live updates are
+  instant.
+- At 20 qubits a gate costs about 3 ms, so one animation frame of a column fits in a 60 Hz frame
+  budget, but a full run takes about a second. The worker keeps the interface responsive, and a
+  newer run cancels the older one.
+- Pairwise correlations are computed only on request (for example for the visible qubits at the
+  close zoom level), never on every frame.
+
 ## Visualization model
 
 Visualization is the purpose of the product; the engine exists to feed it.
 
-**Snapshots per step.** A run returns the state after every circuit column, so the player, the
-timeline and the zoomed views can show any moment without re-simulating.
+**Summaries per step.** A run returns a summary of the state after every circuit column, so the
+player, the timeline and the zoomed views can show any moment without re-simulating. The full
+state of one column is recomputed on request (see Concurrency).
 
 **Animating along the real path.** A gate _U_ is animated as _U_ᵗ for _t_ from 0 to 1, computed
 from its eigendecomposition. Every frame is therefore a genuine quantum state: a Hadamard turns
@@ -79,9 +105,21 @@ only when every qubit is visible and the register is small.
 
 ## Concurrency
 
-Simulation runs in a Web Worker so the interface stays responsive. The main thread sends a
-serialised circuit; the worker returns state snapshots per step. Large buffers are passed as
-transferable `ArrayBuffer`s rather than copied.
+Simulation runs in a Web Worker (`src/worker/`) so the interface stays responsive. The protocol
+is a small set of typed messages (`run`, `state`, `pairwise`, `cancel`); large arrays are passed
+as transferable `ArrayBuffer`s rather than copied.
+
+- **Summaries, not snapshots.** A run returns, for the initial state and after every column, what
+  the views need: P(1) per qubit, Bloch vectors, the most likely outcomes (all of them up to 12
+  qubits, the top 256 above) and measurements. Full state vectors (16 MiB each at 20 qubits) are
+  not sent per column.
+- **Stateless and deterministic.** Every request carries the circuit and the seed. The full state
+  of a column, or its pairwise correlations, are recomputed on request; with the same seed the
+  measurements come out the same.
+- **Cancellation.** Long jobs yield to the event loop between columns every few milliseconds, so
+  a newer `run` supersedes an older one and `cancel` stops a job.
+- **React.** `useSimulation(circuit, seed)` in `src/state/` runs the circuit whenever it changes
+  and keeps the previous result available while a run is busy.
 
 ## UI
 
