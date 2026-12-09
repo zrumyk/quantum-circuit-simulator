@@ -41,6 +41,42 @@ are reproducible.
 implementation that builds full matrices with Kronecker products, for small _n_. They also check
 gate unitarity, norm preservation, and known textbook states such as Bell, GHZ and QFT outputs.
 
+## Visualization model
+
+Visualization is the purpose of the product; the engine exists to feed it.
+
+**Snapshots per step.** A run returns the state after every circuit column, so the player, the
+timeline and the zoomed views can show any moment without re-simulating.
+
+**Animating along the real path.** A gate _U_ is animated as _U_ᵗ for _t_ from 0 to 1, computed
+from its eigendecomposition. Every frame is therefore a genuine quantum state: a Hadamard turns
+the Bloch vector along the actual rotation, and amplitudes flow between basis states the way the
+gate moves them. Linear interpolation between snapshots is never used, because its in-between
+frames are not valid states.
+
+**Levels of detail ("zoom like a map").** The circuit canvas has continuous zoom with three detail
+levels:
+
+| Level  | Shows                                                                                             | Cost                      |
+| ------ | ------------------------------------------------------------------------------------------------- | ------------------------- |
+| Far    | whole circuit; per-qubit probability of 1 over time as a heatmap                                  | O(n) per step             |
+| Middle | readable gates; small per-qubit indicators after each column                                      | O(n) per step             |
+| Close  | inline Bloch spheres, entanglement links, animated transitions, amplitudes for the visible qubits | grows with visible qubits |
+
+Rendering cost depends on what is visible, not on circuit size, so the far level stays responsive
+at 20 qubits.
+
+**Partial views are physically honest.** Qubits entangled with the rest of the register have no
+state vector of their own. For any visible subset the engine computes the reduced density matrix,
+then shows marginal probabilities, Bloch vectors (shorter than 1 when entangled) and pairwise
+entanglement links, with a hint explaining why amplitudes are absent. Full amplitudes are shown
+only when every qubit is visible and the register is small.
+
+**Captions.** Each step gets a one-line caption derived from the operation and the change in state
+(for example, entanglement appearing), rendered through i18n.
+
+**Motion.** `prefers-reduced-motion` replaces animations with instant transitions.
+
 ## Concurrency
 
 Simulation runs in a Web Worker so the interface stays responsive. The main thread sends a
@@ -49,6 +85,9 @@ transferable `ArrayBuffer`s rather than copied.
 
 ## UI
 
+- Layout: gate palette on the left, the circuit on top, the state panel with the player below;
+  panels can be resized and collapsed.
+- The state updates live on every edit (debounced; superseded worker runs are cancelled).
 - React 19 function components, Tailwind CSS v4 with design tokens defined in `src/index.css`.
 - Light and dark themes via `color-scheme` and `light-dark()` tokens, overridable with a class on
   `<html>`.

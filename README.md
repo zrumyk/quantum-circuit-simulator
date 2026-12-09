@@ -1,9 +1,10 @@
 # Quantum Circuit Simulator
 
-An interactive quantum computer simulator that runs entirely in the browser. Build circuits by
-dragging gates onto qubit wires, step through them, and watch the quantum state evolve, from
-probability histograms and amplitude phases to Bloch spheres. A library of classic algorithms is
-included, and circuits can be written as OpenQASM.
+**See a quantum computer work.** An interactive, visual quantum computer simulator that runs
+entirely in the browser. Build a circuit, press play, and watch what every gate does to the
+quantum state: amplitudes interfere, phases rotate, qubits become entangled, measurements
+collapse the state. Classic quantum algorithms are included, so you can watch them run step by
+step.
 
 **Live demo:** https://zrumyk.github.io/quantum-circuit-simulator/
 
@@ -12,15 +13,28 @@ included, and circuits can be written as OpenQASM.
 
 ## Features (planned)
 
-- **Circuit editor:** drag-and-drop gates, multi-qubit and parameterised gates, undo/redo,
-  step-by-step execution, full keyboard support.
-- **State visualizations:** measurement probabilities, amplitudes and phases, per-qubit Bloch
-  spheres, entanglement indicators, sampled measurement results.
+- **Zoom like a map:** from far away, the whole circuit and how the state evolves across it,
+  even at 20 qubits. Up close, the state appears inside the circuit: Bloch spheres between gates,
+  links between entangled qubits, and full animations.
+- **Animated execution:** every gate animates along its real path, so the in-between frames are
+  genuine quantum states. The state updates live as you edit, and a player lets you play, pause,
+  step and scrub through time. A one-line caption explains each step.
+- **State views:** amplitudes as circles (fill = probability, arrow = phase) or as bars, Bloch
+  spheres, entanglement links, measurement results from repeated runs.
+- **Physically honest:** zoom in on a few qubits that are entangled with the rest, and you see what
+  physics allows (their probabilities, shortened Bloch vectors, who they are entangled with), not
+  amplitudes they do not have.
+- **Circuit editor:** drag-and-drop gates, multi-qubit and parameterised gates, undo/redo, full
+  keyboard support.
 - **Algorithm library:** Bell and GHZ states, teleportation, superdense coding, Deutsch–Jozsa,
-  Bernstein–Vazirani, Grover's search, the quantum Fourier transform, phase estimation and
-  Shor's algorithm for small numbers, each with an explanation.
+  Bernstein–Vazirani, Grover's search, the quantum Fourier transform, phase estimation and Shor's
+  algorithm for small numbers, each with visual cues for what makes it work.
+- **Math on demand:** intuitive pictures by default; gate matrices, kets and numbers one click
+  away.
 - **Code view:** a text editor synchronised with the visual editor, OpenQASM import and export.
 - **Interface in English and Ukrainian,** light and dark themes.
+
+Not a course: there are no lessons. It works well as a companion when studying quantum computing.
 
 ## How it works
 
