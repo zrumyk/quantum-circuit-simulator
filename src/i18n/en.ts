@@ -68,6 +68,11 @@ export const en = {
     error: (message: string) => `Simulation failed: ${message}`,
     summary: (qubits: number, milliseconds: string) =>
       `${plural('en', qubits, { one: '# qubit', other: '# qubits' })} · simulated in ${milliseconds} ms`,
+    initialState: 'Initial state',
+    afterStep: (step: number) => `After step ${step}`,
+    topOutcomes: (shown: number, total: number) =>
+      `The ${shown} most likely of ${total} outcomes are shown.`,
+    truncated: 'Only the most likely outcomes of this large register are listed.',
     measured: 'Measured',
     measureAgain: 'Measure again',
     collapsedNote: 'After measurement the state has collapsed to the measured outcome.',
@@ -177,6 +182,38 @@ export const en = {
     },
     instructions:
       'Arrow keys move between cells. Press a gate key, or click a gate in the palette, to insert it at the selected cell.',
+  },
+  player: {
+    label: 'Player',
+    play: 'Play',
+    pause: 'Pause',
+    back: 'Step back',
+    forward: 'Step forward',
+    speed: 'Speed',
+    timeline: 'Step',
+    position: (step: number, total: number) =>
+      step === 0 ? `Start (of ${total} steps)` : `Step ${step} of ${total}`,
+    keys: 'Keys: K play/pause, J and L step back and forward',
+    captions: 'Captions',
+  },
+  caption: {
+    initial: 'Start: every qubit is |0⟩.',
+    empty: 'Nothing happens in this step.',
+    step: (operations: string, effect: string) => `${operations}: ${effect}.`,
+    measure: 'Measure',
+    measured: (results: string) => `measured ${results}`,
+    entangled: (qubits: string, count: number) =>
+      count === 1 ? `${qubits} is now entangled with other qubits` : `${qubits} are now entangled`,
+    disentangled: (qubits: string, count: number) =>
+      count === 1 ? `${qubits} is no longer entangled` : `${qubits} are no longer entangled`,
+    superposition: (qubits: string, count: number) =>
+      count === 1
+        ? `${qubits} is now in a superposition of 0 and 1`
+        : `${qubits} are now in superpositions of 0 and 1`,
+    definite: (qubit: string, value: number) => `${qubit} is now definitely ${value}`,
+    phase: 'only the phase changes; the probabilities stay the same',
+    probabilities: 'the probabilities change',
+    unchanged: 'the state does not change',
   },
   units: {
     qubits: (count: number) => plural('en', count, { one: '# qubit', other: '# qubits' }),

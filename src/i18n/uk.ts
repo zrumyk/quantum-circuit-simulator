@@ -69,6 +69,11 @@ export const uk: Messages = {
     error: (message: string) => `Помилка симуляції: ${message}`,
     summary: (count: number, milliseconds: string) =>
       `${qubits(count)} · пораховано за ${milliseconds} мс`,
+    initialState: 'Початковий стан',
+    afterStep: (step: number) => `Після кроку ${step}`,
+    topOutcomes: (shown: number, total: number) =>
+      `Показано ${shown} найімовірніших із ${total} результатів.`,
+    truncated: 'Для великого регістра наведено лише найімовірніші результати.',
     measured: 'Виміряно',
     measureAgain: 'Виміряти ще раз',
     collapsedNote: 'Після вимірювання стан колапсував до виміряного результату.',
@@ -177,6 +182,36 @@ export const uk: Messages = {
     },
     instructions:
       'Стрілки переміщують між клітинками. Натисніть клавішу гейта або клацніть гейт у палітрі, щоб вставити його у вибрану клітинку.',
+  },
+  player: {
+    label: 'Програвач',
+    play: 'Відтворити',
+    pause: 'Пауза',
+    back: 'Крок назад',
+    forward: 'Крок уперед',
+    speed: 'Швидкість',
+    timeline: 'Крок',
+    position: (step: number, total: number) =>
+      step === 0 ? `Початок (кроків: ${total})` : `Крок ${step} з ${total}`,
+    keys: 'Клавіші: K відтворення/пауза, J і L крок назад і вперед',
+    captions: 'Підписи',
+  },
+  caption: {
+    initial: 'Початок: усі кубіти в стані |0⟩.',
+    empty: 'На цьому кроці нічого не відбувається.',
+    step: (operations: string, effect: string) => `${operations}: ${effect}.`,
+    measure: 'Вимірювання',
+    measured: (results: string) => `виміряно ${results}`,
+    entangled: (names: string, count: number) =>
+      count === 1 ? `${names} тепер заплутаний з іншими кубітами` : `${names} тепер заплутані`,
+    disentangled: (names: string, count: number) =>
+      count === 1 ? `${names} більше не заплутаний` : `${names} більше не заплутані`,
+    superposition: (names: string, count: number) =>
+      count === 1 ? `${names} тепер у суперпозиції 0 і 1` : `${names} тепер у суперпозиціях 0 і 1`,
+    definite: (qubit: string, value: number) => `${qubit} тепер точно ${value}`,
+    phase: 'змінюється лише фаза, ймовірності ті самі',
+    probabilities: 'ймовірності змінюються',
+    unchanged: 'стан не змінюється',
   },
   units: {
     qubits,

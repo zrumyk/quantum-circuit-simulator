@@ -17,11 +17,14 @@ export function isThemePreference(value: unknown): value is ThemePreference {
 interface Settings {
   readonly theme: ThemePreference
   readonly language: Language
+  /** One-line captions under the player. */
+  readonly captions: boolean
 }
 
 interface SettingsStore extends Settings {
   setTheme(theme: ThemePreference): void
   setLanguage(language: Language): void
+  setCaptions(captions: boolean): void
 }
 
 function browserLanguages(): readonly string[] {
@@ -29,22 +32,23 @@ function browserLanguages(): readonly string[] {
 }
 
 export function defaultSettings(): Settings {
-  return { theme: 'system', language: detectLanguage(browserLanguages()) }
+  return { theme: 'system', language: detectLanguage(browserLanguages()), captions: true }
 }
 
-/** Persisted user preferences: theme and interface language. */
+/** Persisted user preferences: theme, interface language and captions. */
 export const useSettings = create<SettingsStore>()(
   persist(
     (set) => ({
       ...defaultSettings(),
       setTheme: (theme) => set({ theme }),
       setLanguage: (language) => set({ language }),
+      setCaptions: (captions) => set({ captions }),
     }),
     {
       name: SETTINGS_STORAGE_KEY,
       version: 1,
       storage: createJSONStorage(() => localStorage),
-      partialize: ({ theme, language }): Settings => ({ theme, language }),
+      partialize: ({ theme, language, captions }): Settings => ({ theme, language, captions }),
       // Stored data is untrusted: keep only values the app knows.
       merge: (persisted, current) => {
         const stored = (persisted ?? {}) as Partial<Record<keyof Settings, unknown>>
@@ -52,6 +56,7 @@ export const useSettings = create<SettingsStore>()(
           ...current,
           ...(isThemePreference(stored.theme) ? { theme: stored.theme } : {}),
           ...(isLanguage(stored.language) ? { language: stored.language } : {}),
+          ...(typeof stored.captions === 'boolean' ? { captions: stored.captions } : {}),
         }
       },
     },

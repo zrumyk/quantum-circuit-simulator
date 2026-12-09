@@ -5,6 +5,7 @@ import type { Messages } from '../../i18n/messages'
 import { operationAt, operationCovering, span } from '../../state/circuit-edit'
 import { type Cell, useEditor } from '../../state/editor'
 import { keyCommand } from '../../state/keyboard'
+import { currentStep, usePlayer } from '../../state/player'
 import type { DragSource } from '../../state/palette'
 import { useMessages } from '../../state/settings'
 import { describeOperation, qubitName } from '../circuit/describe'
@@ -96,6 +97,8 @@ export function CircuitEditor() {
   const setCursor = useEditor((s) => s.setCursor)
   const edit = useEditor((s) => s.edit)
   const drag = useDragState()
+  // The player's step: its column is highlighted and a marker shows where the state is shown.
+  const step = usePlayer((s) => currentStep(s, circuit.columns.length + 1))
   const [message, setMessage] = useState('')
   const instructionsId = useId()
   const gridRef = useRef<HTMLTableElement>(null)
@@ -180,6 +183,24 @@ export function CircuitEditor() {
             {c + 1}
           </text>
         ))}
+        {step > 0 && (
+          <rect
+            x={columnX(step - 1) - COLUMN / 2}
+            y={TOP - ROW / 2}
+            width={COLUMN}
+            height={circuit.numQubits * ROW}
+            className="fill-accent/5"
+          />
+        )}
+        <line
+          x1={step === 0 ? LEFT : columnX(step - 1) + COLUMN / 2}
+          x2={step === 0 ? LEFT : columnX(step - 1) + COLUMN / 2}
+          y1={TOP - ROW / 2}
+          y2={TOP + (circuit.numQubits - 1) * ROW + ROW / 2}
+          className="stroke-accent"
+          strokeWidth={2}
+          strokeDasharray="4 3"
+        />
         {selected && (
           <rect
             x={columnX(cursor.column) - COLUMN / 2 + 3}
