@@ -20,6 +20,12 @@
       {
         "allow": ["**/*.css", "@testing-library/jest-dom/vitest"]
       }
+    ],
+    "vitest/valid-expect": [
+      "error",
+      {
+        "maxArgs": 2
+      }
     ]
   },
   "ignorePatterns": ["dist", "coverage"]
