@@ -1,6 +1,11 @@
 import { create } from 'zustand'
-import type { Circuit } from '../core/circuit'
+import { createJSONStorage, persist } from 'zustand/middleware'
+import { type Circuit, parseCircuit, serializeCircuit } from '../core/circuit'
+import { EDITOR_MAX_QUBITS, fits } from './circuit-edit'
 import { DEMOS } from './workspace'
+
+/** localStorage key of the circuit being edited. */
+export const CIRCUIT_STORAGE_KEY = 'qcs-circuit'
 
 /** Most undo steps kept; older ones are dropped. */
 export const HISTORY_LIMIT = 200
@@ -38,57 +43,94 @@ function clampCursor(cursor: Cell, circuit: Circuit): Cell {
   }
 }
 
-/** The circuit being edited, its undo/redo history and the cursor. */
-export const useEditor = create<EditorStore>()((set, get) => {
-  const commit = (next: Circuit) => {
-    const { circuit, past, cursor } = get()
-    set({
-      circuit: next,
-      past: [...past, circuit].slice(-HISTORY_LIMIT),
-      future: [],
-      cursor: clampCursor(cursor, next),
-    })
-  }
+/**
+ * Reads a stored circuit: the public JSON format, validated like any untrusted file, and within
+ * the editor's limits. Anything else is ignored.
+ */
+export function restoreCircuit(stored: unknown): Circuit | undefined {
+  if (typeof stored !== 'string') return undefined
+  const result = parseCircuit(stored)
+  if (!result.ok) return undefined
+  const { circuit } = result
+  if (circuit.numQubits > EDITOR_MAX_QUBITS) return undefined
+  const editable = circuit.columns.every((column) =>
+    column.every((op, k) => fits(column, op, circuit.numQubits, k)),
+  )
+  return editable ? circuit : undefined
+}
 
-  return {
-    circuit: DEMOS.bell,
-    past: [],
-    future: [],
-    cursor: { column: 0, qubit: 0 },
-    edit(update) {
-      const { circuit } = get()
-      const next = update(circuit)
-      if (!next || next === circuit) return false
-      commit(next)
-      return true
+interface Stored {
+  readonly circuit: string
+}
+
+/**
+ * The circuit being edited, its undo/redo history and the cursor. The circuit (not the history)
+ * is kept in localStorage, so a reload continues where the user left off.
+ */
+export const useEditor = create<EditorStore>()(
+  persist(
+    (set, get) => {
+      const commit = (next: Circuit) => {
+        const { circuit, past, cursor } = get()
+        set({
+          circuit: next,
+          past: [...past, circuit].slice(-HISTORY_LIMIT),
+          future: [],
+          cursor: clampCursor(cursor, next),
+        })
+      }
+
+      return {
+        circuit: DEMOS.bell,
+        past: [],
+        future: [],
+        cursor: { column: 0, qubit: 0 },
+        edit(update) {
+          const { circuit } = get()
+          const next = update(circuit)
+          if (!next || next === circuit) return false
+          commit(next)
+          return true
+        },
+        load(circuit) {
+          if (circuit !== get().circuit) commit(circuit)
+        },
+        undo() {
+          const { circuit, past, future, cursor } = get()
+          const previous = past.at(-1)
+          if (!previous) return
+          set({
+            circuit: previous,
+            past: past.slice(0, -1),
+            future: [...future, circuit],
+            cursor: clampCursor(cursor, previous),
+          })
+        },
+        redo() {
+          const { circuit, past, future, cursor } = get()
+          const next = future.at(-1)
+          if (!next) return
+          set({
+            circuit: next,
+            past: [...past, circuit],
+            future: future.slice(0, -1),
+            cursor: clampCursor(cursor, next),
+          })
+        },
+        setCursor(cell) {
+          set({ cursor: clampCursor(cell, get().circuit) })
+        },
+      }
     },
-    load(circuit) {
-      if (circuit !== get().circuit) commit(circuit)
+    {
+      name: CIRCUIT_STORAGE_KEY,
+      version: 1,
+      storage: createJSONStorage(() => localStorage),
+      partialize: ({ circuit }): Stored => ({ circuit: serializeCircuit(circuit) }),
+      merge: (persisted, current) => {
+        const circuit = restoreCircuit((persisted as Partial<Stored> | undefined)?.circuit)
+        return circuit ? { ...current, circuit } : current
+      },
     },
-    undo() {
-      const { circuit, past, future, cursor } = get()
-      const previous = past.at(-1)
-      if (!previous) return
-      set({
-        circuit: previous,
-        past: past.slice(0, -1),
-        future: [...future, circuit],
-        cursor: clampCursor(cursor, previous),
-      })
-    },
-    redo() {
-      const { circuit, past, future, cursor } = get()
-      const next = future.at(-1)
-      if (!next) return
-      set({
-        circuit: next,
-        past: [...past, circuit],
-        future: future.slice(0, -1),
-        cursor: clampCursor(cursor, next),
-      })
-    },
-    setCursor(cell) {
-      set({ cursor: clampCursor(cell, get().circuit) })
-    },
-  }
-})
+  ),
+)

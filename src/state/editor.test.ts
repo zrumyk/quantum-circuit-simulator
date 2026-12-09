@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { emptyCircuit } from '../core/circuit'
+import { emptyCircuit, serializeCircuit } from '../core/circuit'
 import { placeOperation } from './circuit-edit'
-import { HISTORY_LIMIT, useEditor } from './editor'
+import { CIRCUIT_STORAGE_KEY, HISTORY_LIMIT, restoreCircuit, useEditor } from './editor'
+import { DEMOS } from './workspace'
 
 const DEFAULT_QUBITS = 3
 
@@ -17,7 +18,10 @@ const addH = (column: number, target: number) =>
   useEditor.getState().edit((c) => placeOperation(c, column, { kind: 'gate', gate: 'H', target }))
 
 describe('editor store', () => {
-  beforeEach(reset)
+  beforeEach(() => {
+    localStorage.clear()
+    reset()
+  })
 
   it('applies edits and ignores impossible ones', () => {
     expect(addH(0, 0)).toBe(true)
@@ -71,5 +75,36 @@ describe('editor store', () => {
     setCursor({ column: 1, qubit: 2 })
     load(emptyCircuit(1))
     expect(useEditor.getState().cursor).toEqual({ column: 0, qubit: 0 })
+  })
+
+  it('keeps the circuit in localStorage and restores it', async () => {
+    addH(0, 0)
+    const stored = JSON.parse(localStorage.getItem(CIRCUIT_STORAGE_KEY) ?? '{}')
+    expect(stored.state.circuit).toBe(serializeCircuit(useEditor.getState().circuit))
+
+    localStorage.setItem(
+      CIRCUIT_STORAGE_KEY,
+      JSON.stringify({ state: { circuit: serializeCircuit(DEMOS.ghz) }, version: 1 }),
+    )
+    await useEditor.persist.rehydrate()
+    expect(useEditor.getState().circuit).toEqual(DEMOS.ghz)
+  })
+
+  it('ignores stored circuits it cannot edit', () => {
+    expect(restoreCircuit(serializeCircuit(DEMOS.bell))).toEqual(DEMOS.bell)
+    expect(restoreCircuit(undefined)).toBeUndefined()
+    expect(restoreCircuit('{"format":"other"}')).toBeUndefined()
+    expect(restoreCircuit(serializeCircuit(emptyCircuit(21)))).toBeUndefined()
+    // Valid for the engine but overlapping in one column, which the editor does not allow.
+    const overlapping = {
+      numQubits: 3,
+      columns: [
+        [
+          { kind: 'gate', gate: 'X', target: 2, controls: [0] },
+          { kind: 'gate', gate: 'H', target: 1 },
+        ],
+      ],
+    } as const
+    expect(restoreCircuit(serializeCircuit(overlapping))).toBeUndefined()
   })
 })
