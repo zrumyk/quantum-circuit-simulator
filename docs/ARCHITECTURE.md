@@ -83,20 +83,42 @@ frames are not valid states.
 **Levels of detail ("zoom like a map").** The circuit canvas has continuous zoom with three detail
 levels:
 
-| Level  | Shows                                                                                             | Cost                      |
-| ------ | ------------------------------------------------------------------------------------------------- | ------------------------- |
-| Far    | whole circuit; per-qubit probability of 1 over time as a heatmap                                  | O(n) per step             |
-| Middle | readable gates; small per-qubit indicators after each column                                      | O(n) per step             |
-| Close  | inline Bloch spheres, entanglement links, animated transitions, amplitudes for the visible qubits | grows with visible qubits |
+| Level  | Zoom       | Shows                                                                   | Cost                      |
+| ------ | ---------- | ----------------------------------------------------------------------- | ------------------------- |
+| Far    | < 0.65     | whole circuit; per-qubit probability of 1 over time as a canvas heatmap | O(n) per step             |
+| Middle | 0.65 – 1.5 | readable gates; a small P(1) bar after each column                      | O(n) per step             |
+| Close  | ≥ 1.5      | a slot after each column with an inline Bloch sphere, entanglement arcs | grows with visible qubits |
 
 Rendering cost depends on what is visible, not on circuit size, so the far level stays responsive
-at 20 qubits.
+at 20 qubits. `src/state/view.ts` holds the zoom and the qubits and columns on screen;
+`geometry(zoom)` in `src/ui/editor/geometry.ts` lays the circuit out, and only rows and columns
+in view (± 2) are drawn at the middle and close levels. Zoom: Ctrl + wheel or a pinch around the
+pointer, the −/+/100 %/Fit buttons, and the `+`, `-`, `0` keys.
+
+**State panel.** It follows the visible qubits and the player's step. With every qubit visible it
+shows the amplitudes (all of them up to 6 qubits, otherwise the 16 largest) as circles or bars,
+coloured by phase on a cyclic OKLCH hue wheel with constant lightness (`phase-color.ts`); the
+circle view also draws the phase as an arrow. Below come the Bloch spheres (2D minis for every
+visible qubit, the chosen one in 3D), the correlations, a collapsible math panel (gate matrices,
+the state as a ket, per-qubit numbers) and the shots panel.
+
+**3D.** The large Bloch sphere uses three.js through React Three Fiber with
+`frameloop="demand"`, so a frame is drawn only when the vector or the view changes. It is
+lazy-loaded (a separate ~240 kB gzip chunk), turned by dragging or the arrow keys, and falls back
+to the 2D picture without WebGL.
 
 **Partial views are physically honest.** Qubits entangled with the rest of the register have no
 state vector of their own. For any visible subset the engine computes the reduced density matrix,
 then shows marginal probabilities, Bloch vectors (shorter than 1 when entangled) and pairwise
 entanglement links, with a hint explaining why amplitudes are absent. Full amplitudes are shown
 only when every qubit is visible and the register is small.
+
+**Animation.** `src/state/animation.ts` plays a transition when the player moves one step
+forward within the same run: the worker's `frames` request samples Uᵗ for the column, and the
+frames drive the amplitude view, the Bloch spheres and the circuit's inline views within the
+step time. A measuring column continues with three stages: the probabilities, the sampled outcome
+and the collapse. Large registers sample fewer frames and skip the animation if the frames come
+too late; edits never animate.
 
 **Captions.** Each step gets a one-line caption derived from the operation and the change in state
 (for example, entanglement appearing), rendered through i18n.
@@ -171,8 +193,7 @@ is a small set of typed messages (`run`, `state`, `pairwise`, `frames`, `subset`
   entanglement appearing or disappearing (a Bloch vector shorter than 1), superposition, definite
   values, a phase-only change, or no change.
 
-Libraries still to be chosen when their milestone starts: React Three Fiber for Bloch spheres and
-CodeMirror 6 for the code editor.
+Libraries still to be chosen when their milestone starts: CodeMirror 6 for the code editor.
 
 ## Delivery
 

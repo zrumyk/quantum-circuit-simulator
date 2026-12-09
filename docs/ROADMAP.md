@@ -43,12 +43,13 @@ Status: ✅ done · 🚧 in progress · ⏳ planned
 - Probability histogram of the current step
 - The circuit is kept across visits
 
-## v0.3.0: Visual zoom and animated state ⏳
+## v0.3.0: Visual zoom and animated state ✅
 
 The heart of the product.
 
-- Zoom on the circuit "like a map": far (whole circuit, compact, works at 20 qubits), middle,
-  close (state inside the circuit with full animations); mouse, touch, buttons and keyboard
+- Zoom on the circuit "like a map": far (whole circuit as a P(1) heatmap, works at 20 qubits),
+  middle (gates with a P(1) bar after each column), close (Bloch spheres between the gates,
+  entanglement arcs, full animations); Ctrl + wheel, pinch, buttons and keyboard
 - Amplitude view as circles (fill = probability, arrow = phase) or bars, with a toggle
 - Bloch spheres (3D up close), entanglement links between wires
 - Honest partial views: a few entangled qubits show marginals and Bloch vectors, with a hint why
