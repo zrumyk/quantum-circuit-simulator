@@ -15,6 +15,7 @@ import { BlochPanel } from '../bloch/BlochPanel'
 import { MathPanel } from '../math/MathPanel'
 import { AmplitudeView } from './AmplitudeView'
 import { MeasurementStageView } from './MeasurementStage'
+import { ShotsPanel } from './ShotsPanel'
 import { EntanglementList, MarginalView } from './SubsetView'
 import { Player } from './Player'
 
@@ -156,6 +157,9 @@ export function StatePanel({
         />
       )}
       {result && hasMeasurements(circuit) && <Measurements result={result} step={step} />}
+      <div className="rounded-md border border-line bg-panel px-3 py-2">
+        <ShotsPanel circuit={circuit} />
+      </div>
     </div>
   )
 }
