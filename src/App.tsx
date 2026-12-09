@@ -1,14 +1,14 @@
-import { useApplySettings, useMessages } from './state/settings'
+import { useApplySettings } from './state/settings'
 import { AppHeader } from './ui/AppHeader'
+import { AppShell } from './ui/layout/AppShell'
 
 function App() {
   useApplySettings()
-  const t = useMessages()
   return (
-    <div className="flex min-h-dvh flex-col bg-surface text-ink">
+    <div className="flex h-dvh flex-col bg-surface text-ink">
       <AppHeader />
-      <main className="flex flex-1 items-center justify-center px-6 text-center">
-        <p className="max-w-prose text-ink-muted">{t.app.tagline}</p>
+      <main className="flex min-h-0 flex-1">
+        <AppShell />
       </main>
     </div>
   )
