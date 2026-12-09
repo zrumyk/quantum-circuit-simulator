@@ -311,3 +311,39 @@ export function mapQubits(op: Operation, map: (q: number) => number): Operation 
 export function clearCircuit(circuit: Circuit): Circuit | null {
   return circuit.columns.length === 0 ? null : { ...circuit, columns: [] }
 }
+
+/**
+ * Moves an operation one step left (−1) or right (+1), as the keyboard does. If it fits into the
+ * neighbouring column it joins it; otherwise it gets a new column of its own on the far side of
+ * that neighbour. A source column left empty is removed, so repeated moves do not leave gaps.
+ * Returns the new circuit and the operation's new column.
+ */
+export function nudgeOperation(
+  circuit: Circuit,
+  ref: OperationRef,
+  direction: -1 | 1,
+): { circuit: Circuit; column: number } | null {
+  const op = getOperation(circuit, ref)
+  if (!op) return null
+  const target = ref.column + direction
+  if (target < 0) return null
+  const neighbour = circuit.columns[target] ?? []
+  const columns: Column[] = [...circuit.columns]
+  columns[ref.column] = (columns[ref.column] ?? []).filter((_, k) => k !== ref.index)
+  while (columns.length <= target) columns.push([])
+
+  let column = target
+  let source = ref.column
+  if (fits(neighbour, op, circuit.numQubits)) {
+    columns[target] = [...neighbour, op]
+  } else {
+    column = direction === 1 ? target + 1 : target
+    columns.splice(column, 0, [op])
+    if (column <= ref.column) source++
+  }
+  if (columns[source]?.length === 0) {
+    columns.splice(source, 1)
+    if (column > source) column--
+  }
+  return { circuit: withColumns(circuit, columns), column }
+}
