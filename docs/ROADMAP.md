@@ -29,15 +29,19 @@ Status: ✅ done · 🚧 in progress · ⏳ planned
   with a read-only circuit drawing and a probability view; the left panel becomes the gate
   palette with the editor in v0.2.0
 
-## v0.2.0: Circuit editor ⏳
+## v0.2.0: Circuit editor ✅
 
-- Qubit wires on a time grid, gate palette, drag and drop
-- Multi-qubit gates (controls and targets), gate parameters
-- Add and remove qubits, undo/redo, keyboard-only editing as an alternative to dragging
+- Qubit wires on a time grid, grouped gate palette with tooltips, drag and drop
+- Multi-qubit gates: a separate control that makes any gate controlled, plus CNOT, CZ, SWAP and
+  Toffoli; gate parameters with an angle field that understands π (π/2, 3pi/4, 90°)
+- Add and remove qubits (up to 20), insert and delete steps, clear, undo/redo, keyboard-only
+  editing as an alternative to dragging, screen-reader labels and announcements
 - Live update: the state is recomputed on every edit
-- Player: play, pause, step forward and back, speed, timeline scrubber
-- One-line caption for each step
-- Basic probability view of the current state
+- Player: play, pause, step forward and back, speed, timeline scrubber, current step highlighted
+  on the circuit
+- One-line caption for each step (can be turned off)
+- Probability histogram of the current step
+- The circuit is kept across visits
 
 ## v0.3.0: Visual zoom and animated state ⏳
 
